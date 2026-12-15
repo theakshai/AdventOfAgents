@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advent of Agents</title>
+<meta name="claude:search" content="A learning site for a series called Advent of Agents, with a left sidebar for Day 01 to Day 04. Day 01 is open on Docker Sandboxes and the other days are marked coming soon. It has links to the documentation, five small looping animations of how a sandbox works, eight think-first questions with answers, and four hands-on problems with step-by-step commands. Styled like a technical field manual with thin rules and a signal-orange boundary line. Also a course page or study guide for agent sandboxes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Plan: a field manual. Cool paper, ink text, one signal-orange line for the boundary
+   (the wall), teal only for "allowed". Layout: one wide column, thin rules, big day numeral. */
+:root{
+  --paper:#f2f4f6; --card:#ffffff; --ink:#0d1620; --muted:#566471; --line:#d2d9e0;
+  --wall:#e8512a; --ok:#0e7c70; --soft:#e8ecf0; --agent:#e58a63; --code:#0d1620; --codeink:#e9eef3;
+  --display:'Bricolage Grotesque','Helvetica Neue',Arial,sans-serif;
+  --body:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0a1017; --card:#111a24; --ink:#e7edf3; --muted:#93a1b0; --line:#243241;
+    --wall:#ff6b42; --ok:#2dc4b0; --soft:#16212d; --agent:#e58a63; --code:#070c12; --codeink:#e3eaf0;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0a1017; --card:#111a24; --ink:#e7edf3; --muted:#93a1b0; --line:#243241;
+  --wall:#ff6b42; --ok:#2dc4b0; --soft:#16212d; --agent:#e58a63; --code:#070c12; --codeink:#e3eaf0;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:0 28px}
+:focus-visible{outline:2px solid var(--wall);outline-offset:3px;border-radius:3px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.02em}
+.mono{font-family:var(--mono)}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+/* shell: sidebar + content */
+.shell{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--line);padding:28px 20px 24px;display:flex;flex-direction:column;gap:30px;background:var(--paper)}
+.brand{display:flex;flex-direction:column;gap:8px;padding:0 6px}
+.brand b{font:700 24px/1.05 var(--display);letter-spacing:-.02em}
+.days{display:grid;gap:8px;flex:1;align-content:start}
+.dayitem{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:0 10px;padding:14px 12px;border-radius:6px;border:1px solid transparent;border-left:3px solid transparent;text-decoration:none;color:var(--ink)}
+.dayitem .dn{font:800 72px/.9 var(--display);letter-spacing:-.06em;color:var(--ink);font-variant-numeric:tabular-nums}
+.dayitem .dt{display:grid;gap:5px;min-width:0}
+.dayitem .dt i{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;font-style:normal;color:var(--muted)}
+.dayitem .dt b{font:600 17px/1.15 var(--display);letter-spacing:-.01em}
+.dayitem.soon .dn{color:transparent;-webkit-text-stroke:1.5px var(--line)}
+.dayitem.soon .dt b{color:var(--muted);font-weight:500}
+.dayitem:hover{background:var(--soft)}
+.dayitem.soon:hover .dn{-webkit-text-stroke-color:var(--muted)}
+.dayitem[aria-current="page"]{background:var(--card);border-color:var(--line);border-left-color:var(--wall)}
+.dayitem[aria-current="page"] .dn{color:var(--wall);-webkit-text-stroke:0}
+.dayitem[aria-current="page"] .dt b{color:var(--ink)}
+.side .weeks{display:flex;align-items:center;gap:12px;padding:0 6px}
+.side .weeks span{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.dots{display:grid;grid-template-columns:repeat(7,8px);gap:4px}
+.dots i{width:8px;height:8px;border-radius:50%;border:1px solid var(--line);display:block}
+.dots i.on{background:var(--wall);border-color:var(--wall)}
+.content{min-width:0}
+.day-view[hidden]{display:none}
+.soon-view{min-height:70vh;display:grid;place-content:center;justify-items:start;gap:14px;padding:64px 40px}
+.soon-view .big{font:800 clamp(120px,22vw,240px)/.8 var(--display);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:2px var(--line)}
+.soon-view h2{font-size:clamp(32px,5vw,56px);font-weight:700}
+.soon-view p{margin:0;color:var(--muted);max-width:44ch}
+
+/* hero */
+.hero{padding:56px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:32px;align-items:center}
+.day{display:flex;align-items:baseline;gap:14px;margin-bottom:18px}
+.day .n{font:800 88px/.8 var(--display);letter-spacing:-.05em;color:var(--wall)}
+.day .eyebrow{padding-bottom:6px}
+.hero h1{font-size:clamp(44px,7vw,84px);line-height:.95;font-weight:700;font-stretch:90%}
+.hero .lede{font-size:21px;line-height:1.45;max-width:30ch;margin:22px 0 0;color:var(--ink)}
+.hero .lede em{font-style:normal;color:var(--wall);font-weight:600;display:block}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 20px;border-radius:4px;font:600 15px/1 var(--body);text-decoration:none;border:1.5px solid var(--ink)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:var(--wall);border-color:var(--wall);color:#fff}
+.btn.ghost:hover{border-color:var(--wall);color:var(--wall)}
+.hero svg{width:100%;height:auto;display:block;max-height:420px}
+.wallbox{stroke-dasharray:1100;stroke-dashoffset:0;animation:draw 1.8s .2s cubic-bezier(.6,0,.2,1) backwards}
+@keyframes draw{from{stroke-dashoffset:1100}to{stroke-dashoffset:0}}
+.bob{animation:bob 4.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:5;background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+.nav a{white-space:nowrap;text-decoration:none;font:500 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:9px 12px;border-radius:3px}
+.nav a:hover{color:var(--ink);background:var(--soft)}
+
+section{padding:64px 0 8px;scroll-margin-top:56px}
+.sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+.sec-head h2{font-size:clamp(28px,4vw,42px);font-weight:700}
+.sec-head p{margin:0;color:var(--muted);max-width:60ch}
+.sec-no{font:500 12px/1 var(--mono);color:var(--wall);letter-spacing:.12em}
+
+/* docs */
+.start{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px 22px}
+.box h3{font-size:18px;margin-bottom:8px}
+.box p{margin:0;color:var(--muted);font-size:15.5px}
+.docs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:0 28px;border-top:1px solid var(--ink)}
+.docs li{border-bottom:1px solid var(--line)}
+.docs a{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:15px 2px;text-decoration:none}
+.docs a b{font:600 17px/1.2 var(--display)}
+.docs a span{grid-column:1;color:var(--muted);font-size:14.5px;line-height:1.4}
+.docs a::after{content:"↗";grid-column:2;grid-row:1;font:500 16px/1.2 var(--mono);color:var(--muted)}
+.docs a:hover b{color:var(--wall)}
+.docs a:hover::after{color:var(--wall)}
+
+/* ideas */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card.wide{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center}
+.card h3{font-size:22px;font-weight:650}
+.card .k{font:500 11px/1 var(--mono);letter-spacing:.14em;color:var(--wall);text-transform:uppercase}
+.card p{margin:0;color:var(--muted);font-size:15.5px}
+.card svg{width:100%;height:auto;display:block;background:var(--soft);border-radius:4px}
+.cap{min-height:3.3em;color:var(--ink)!important;font-size:15px!important}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;align-self:flex-start}
+.seg button{font:500 13px/1 var(--mono);padding:10px 14px;background:transparent;color:var(--muted);border:0;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+
+/* svg parts */
+.s-box{fill:none;stroke:var(--line);stroke-width:1.5}
+.s-wall{fill:none;stroke:var(--wall);stroke-width:2.5}
+.s-chip{fill:var(--card);stroke:var(--line);stroke-width:1}
+.s-t{font:500 10px var(--mono);fill:var(--muted);letter-spacing:.08em}
+.s-tx{font:500 10.5px var(--mono);fill:var(--ink)}
+.s-ok{fill:var(--ok)} .s-bad{fill:var(--wall)}
+.s-txbad{font:600 11px var(--mono);fill:var(--wall)}
+.s-txok{font:600 11px var(--mono);fill:var(--ok)}
+.s-line{stroke:var(--ink);stroke-width:1.5;fill:none}
+.s-dash{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 4;fill:none}
+
+/* animation 1 */
+.bolt{animation:bolt 4.5s ease-in-out infinite}
+@keyframes bolt{0%{transform:translateX(0);opacity:0}8%{opacity:1}55%{transform:translateX(-26px);opacity:1}62%{transform:translateX(-26px);opacity:0}100%{opacity:0;transform:translateX(-26px)}}
+.hit{animation:hit 4.5s linear infinite;opacity:0}
+@keyframes hit{0%,52%{opacity:0}58%{opacity:1}78%,100%{opacity:0}}
+.x{animation:hit 4.5s linear infinite;opacity:0}
+/* animation 2 */
+.pk{opacity:0}
+.pass{animation:pass 6s ease-in-out infinite}
+@keyframes pass{0%{transform:translateX(0);opacity:0}6%{opacity:1}52%{transform:translateX(168px);opacity:1}60%,100%{transform:translateX(168px);opacity:0}}
+.block{animation:block 6s ease-in-out infinite}
+@keyframes block{0%{transform:translateX(0);opacity:0}6%{opacity:1}30%{transform:translateX(80px);opacity:1}38%{transform:translateX(80px) scale(1.8);opacity:0}100%{transform:translateX(80px);opacity:0}}
+.l403{opacity:0;animation:l403 6s linear infinite}
+@keyframes l403{0%,28%{opacity:0}34%,62%{opacity:1}72%,100%{opacity:0}}
+.d1{animation-delay:0s}.d2{animation-delay:1.1s}.d3{animation-delay:2.2s}
+.l403.d2{animation-delay:1.1s}
+/* animation 3 */
+.strike{stroke:var(--wall);stroke-width:2.5;stroke-dasharray:70;stroke-dashoffset:70;animation:strike 6s ease-in-out infinite}
+@keyframes strike{0%,18%{stroke-dashoffset:70}30%,80%{stroke-dashoffset:0}92%,100%{stroke-dashoffset:70}}
+.gone{animation:gone 6s ease-in-out infinite}
+@keyframes gone{0%,18%{opacity:1}30%,80%{opacity:.22}92%,100%{opacity:1}}
+.late{opacity:0;animation:late 6s linear infinite}
+@keyframes late{0%,50%{opacity:0}60%,88%{opacity:1}96%,100%{opacity:0}}
+[data-mode="direct"] .only-clone,[data-mode="clone"] .only-direct{display:none}
+/* animation 4 */
+.tok{animation:tok 5.5s ease-in-out infinite}
+@keyframes tok{0%{transform:translateX(0);opacity:0}8%{opacity:1}42%{transform:translateX(104px);opacity:1}48%,100%{transform:translateX(104px);opacity:0}}
+.tok2{opacity:0;animation:tok2 5.5s ease-in-out infinite}
+@keyframes tok2{0%,46%{transform:translateX(0);opacity:0}52%{opacity:1}88%{transform:translateX(86px);opacity:1}96%,100%{transform:translateX(86px);opacity:0}}
+/* animation 5 */
+.call{opacity:0;animation:call 5.5s ease-in-out infinite}
+@keyframes call{0%{transform:translateX(0);opacity:0}8%{opacity:1}45%{transform:translateX(100px);opacity:1}52%,100%{transform:translateX(100px);opacity:0}}
+.res{opacity:0;animation:res 5.5s linear infinite}
+@keyframes res{0%,48%{opacity:0}56%,92%{opacity:1}100%{opacity:0}}
+[data-acct="ro"] .only-rw,[data-acct="rw"] .only-ro{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .pk,.l403,.late,.res,.call,.tok2,.hit,.x{opacity:1}
+  .strike{stroke-dashoffset:0}
+  .pk.pass,.pk.block{transform:translateX(60px)}
+  .tok{opacity:1;transform:translateX(30px)}
+  .tok2{transform:translateX(0)}
+  .bolt{opacity:1}
+}
+
+/* questions */
+.tools{display:flex;gap:10px;margin:-8px 0 18px;flex-wrap:wrap}
+.tools button{font:500 13px/1 var(--mono);padding:10px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;cursor:pointer}
+.tools button:hover{border-color:var(--wall);color:var(--wall)}
+.qs{display:grid;gap:12px}
+details.q{background:var(--card);border:1px solid var(--line);border-radius:6px}
+details.q[open]{border-color:var(--ink)}
+details.q summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:baseline;padding:18px 22px}
+details.q summary::-webkit-details-marker{display:none}
+.qn{font:500 13px/1 var(--mono);color:var(--wall);letter-spacing:.08em}
+.qt{font:600 19px/1.35 var(--display);letter-spacing:-.01em}
+.qh{font:500 12px/1 var(--mono);color:var(--muted)}
+details.q[open] .qh{visibility:hidden}
+.ans{padding:0 22px 22px 74px;display:grid;gap:12px;max-width:78ch}
+.ans p{margin:0;font-size:16.5px}
+.ans .one{border-left:3px solid var(--wall);padding-left:14px;font-weight:500}
+.ans .tag{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+code.i{font:500 .9em var(--mono);background:var(--soft);padding:2px 6px;border-radius:3px}
+
+/* problems */
+.problems{display:grid;gap:28px}
+.prob{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.prob>header{display:grid;grid-template-columns:auto 1fr;gap:6px 24px;padding:26px 26px 22px;border-bottom:1px solid var(--line)}
+.pn{grid-row:1/3;font:800 64px/.85 var(--display);letter-spacing:-.04em;color:var(--wall)}
+.prob h3{font-size:28px;font-weight:700}
+.prob header p{margin:4px 0 0;color:var(--muted);max-width:62ch}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chips span{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);padding:7px 9px;border-radius:3px;color:var(--muted)}
+.pbody{padding:6px 26px 26px}
+.pbody h4{font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:26px 0 12px}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:18px}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:12px;min-width:0}
+ol.steps>li::before{content:counter(s);font:600 14px/26px var(--mono);color:var(--paper);background:var(--ink);width:26px;height:26px;text-align:center;border-radius:50%}
+.steps .what{font-weight:600;margin:0 0 6px}
+.steps p{margin:0 0 8px;font-size:16px}
+.predict{border:1px dashed var(--wall);border-radius:4px;padding:10px 12px;font-size:15px;margin:8px 0;background:transparent}
+.predict b{font:600 11px/1 var(--mono);letter-spacing:.12em;color:var(--wall);text-transform:uppercase;margin-right:8px}
+.cmd{position:relative;margin:8px 0}
+.cmd pre{margin:0;background:var(--code);color:var(--codeink);border-radius:4px;padding:14px 76px 14px 16px;overflow-x:auto;font:400 13.5px/1.65 var(--mono);tab-size:2}
+.cmd button{position:absolute;top:8px;right:8px;font:500 11px/1 var(--mono);padding:7px 9px;border:1px solid #3a4a5b;background:transparent;color:#c9d4de;border-radius:3px;cursor:pointer}
+.cmd button:hover{border-color:var(--wall);color:#fff}
+.done,.clean{display:grid;gap:6px}
+.done p,.clean p{margin:0;font-size:16px}
+.done{border-left:3px solid var(--ok);padding-left:14px}
+
+footer{margin-top:72px;border-top:1px solid var(--line);padding:28px 0 56px;color:var(--muted);font-size:14.5px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:20px 16px 14px;gap:16px}
+  .days{grid-auto-flow:column;grid-auto-columns:minmax(170px,1fr);overflow-x:auto;padding-bottom:6px}
+  .dayitem{grid-template-columns:56px 1fr}
+  .dayitem .dn{font-size:48px}
+  .side .weeks{display:none}
+  .nav{top:0}
+}
+@media (max-width:880px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero svg{max-width:420px;margin:0 auto}
+  .start,.docs,.cards,.card.wide{grid-template-columns:minmax(0,1fr)}
+  .day .n{font-size:68px}
+  .ans{padding-left:22px}
+  .prob>header{grid-template-columns:minmax(0,1fr)}
+  .pn{grid-row:auto;font-size:48px}
+}
+@media (max-width:520px){
+  body{font-size:16px}
+  details.q summary{grid-template-columns:auto 1fr}
+  .qh{display:none}
+  ol.steps>li{grid-template-columns:1fr}
+  ol.steps>li::before{margin-bottom:-4px}
+  .pbody,.prob>header{padding-left:18px;padding-right:18px}
+  .wrap{padding:0 16px}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+<aside class="side" aria-label="Days">
+  <div class="brand">
+    <b>Advent of Agents</b>
+    <span class="eyebrow">Four weeks beyond prompt</span>
+  </div>
+  <nav class="days" aria-label="Choose a day">
+    <a class="dayitem" href="#day-01" data-day="day-01"><span class="dn">01</span><span class="dt"><i>Day 01</i><b>Docker Sandboxes</b></span></a>
+    <a class="dayitem soon" href="#day-02" data-day="day-02"><span class="dn">02</span><span class="dt"><i>Day 02</i><b>Coming soon</b></span></a>
+    <a class="dayitem soon" href="#day-03" data-day="day-03"><span class="dn">03</span><span class="dt"><i>Day 03</i><b>Coming soon</b></span></a>
+    <a class="dayitem soon" href="#day-04" data-day="day-04"><span class="dn">04</span><span class="dt"><i>Day 04</i><b>Coming soon</b></span></a>
+  </nav>
+  <div class="weeks" aria-label="Four weeks, day 1 is open">
+    <span>Week 1</span>
+    <div class="dots" aria-hidden="true">
+      <i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+  </div>
+</aside>
+<div class="content">
+
+<main>
+<div class="day-view" id="day-01">
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <div class="day"><span class="n">01</span><span class="eyebrow">Day one</span></div>
+      <h1>Docker Sandboxes</h1>
+      <p class="lede">Give the agent its own computer. <em>Not yours.</em></p>
+      <div class="actions">
+        <a class="btn primary" href="https://docs.docker.com/ai/sandboxes/" target="_blank" rel="noopener noreferrer">Read the documentation <span aria-hidden="true">↗</span></a>
+        <a class="btn ghost" href="#problems" data-scroll>Go to the problems</a>
+      </div>
+    </div>
+    <svg viewBox="0 0 440 380" role="img" aria-label="A small agent character inside a box. Files, a key, a globe and a terminal sit outside the box.">
+      <g stroke="var(--line)" stroke-width="1.5" fill="none" stroke-dasharray="3 5">
+        <path d="M66 86 L106 120"/><path d="M374 86 L334 120"/><path d="M66 300 L106 266"/><path d="M374 300 L334 266"/>
+      </g>
+      <g fill="var(--card)" stroke="var(--line)" stroke-width="1.5">
+        <circle cx="46" cy="66" r="26"/><circle cx="394" cy="66" r="26"/><circle cx="46" cy="320" r="26"/><circle cx="394" cy="320" r="26"/>
+      </g>
+      <g stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M38 54h12l6 6v16H38z"/><path d="M42 68h10M42 73h10"/>
+        <circle cx="386" cy="66" r="5"/><path d="M391 66h16M402 66v5M407 66v4"/>
+        <circle cx="46" cy="320" r="13"/><path d="M33 320h26M46 307c-6 7-6 19 0 26M46 307c6 7 6 19 0 26"/>
+        <path d="M384 312l8 8-8 8M396 330h10"/>
+      </g>
+      <rect class="wallbox" x="96" y="90" width="248" height="200" rx="8" fill="none" stroke="var(--wall)" stroke-width="3"/>
+      <rect x="112" y="106" width="216" height="168" rx="4" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+      <g class="bob">
+        <rect x="170" y="150" width="100" height="84" rx="3" fill="var(--agent)"/>
+        <rect x="150" y="176" width="20" height="26" fill="var(--agent)"/><rect x="270" y="176" width="20" height="26" fill="var(--agent)"/>
+        <rect x="180" y="232" width="16" height="22" fill="var(--agent)"/><rect x="244" y="232" width="16" height="22" fill="var(--agent)"/>
+        <rect x="190" y="170" width="14" height="22" fill="#10161d"/><rect x="236" y="170" width="14" height="22" fill="#10161d"/>
+        <rect x="198" y="172" width="4" height="5" fill="#fff"/><rect x="244" y="172" width="4" height="5" fill="#fff"/>
+        <path d="M206 208q14 12 28 0" fill="none" stroke="#10161d" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <text x="220" y="334" text-anchor="middle" class="s-t">OWN KERNEL · OWN DOCKER · OWN RULES</text>
+    </svg>
+  </div>
+</div>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a href="#docs" data-scroll>Documentation</a>
+    <a href="#ideas" data-scroll>Five ideas</a>
+    <a href="#questions" data-scroll>Eight questions</a>
+    <a href="#problems" data-scroll>Four problems</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<section id="docs">
+  <div class="sec-head"><span class="sec-no">00</span><h2>Start here</h2><p>The official documentation, in the order that helps most.</p></div>
+  <div class="start">
+    <div class="box">
+      <h3>Before you start</h3>
+      <p>Install the CLI with <code class="i">brew install docker/tap/sbx</code> and sign in with <code class="i">sbx login</code>. Local sandboxes need macOS 14 or later on Apple silicon; the install page lists Windows and Ubuntu.</p>
+    </div>
+    <div class="box">
+      <h3>Version and caveats</h3>
+      <p>Everything here was checked against <code class="i">sbx</code> v0.54.0. Kits, environment files and skills are marked experimental by Docker, so commands may change.</p>
+    </div>
+  </div>
+  <ul class="docs">
+    <li><a href="https://docs.docker.com/ai/sandboxes/" target="_blank" rel="noopener noreferrer"><b>Overview</b><span>What Docker Sandboxes is and how to begin.</span></a></li>
+    <li><a href="https://docs.docker.com/ai/sandboxes/install/" target="_blank" rel="noopener noreferrer"><b>Install</b><span>Requirements and install commands for each system.</span></a></li>
+    <li><a href="https://docs.docker.com/ai/sandboxes/architecture/" target="_blank" rel="noopener noreferrer"><b>Architecture</b><span>The microVM, workspace modes and lifecycle.</span></a></li>
+    <li><a href="https://docs.docker.com/ai/sandboxes/security/" target="_blank" rel="noopener noreferrer"><b>Security model</b><span>The five isolation layers, in one place.</span></a></li>
+    <li><a href="https://docs.docker.com/ai/sandboxes/security/defaults/" target="_blank" rel="noopener noreferrer"><b>Security defaults</b><span>What is blocked or allowed before you change anything.</span></a></li>
+    <li><a href="https://docs.docker.com/ai/sandboxes/usage/" target="_blank" rel="noopener noreferrer"><b>Usage</b><span>Day-to-day commands: run, exec, stop, remove.</span></a></li>
+    <li><a href="https://docs.docker.com/ai/sandboxes/customize/" target="_blank" rel="noopener noreferrer"><b>Customize</b><span>Kits, mixins and templates.</span></a></li>
+    <li><a href="https://docs.docker.com/ai/sandboxes/mcp-gateway/" target="_blank" rel="noopener noreferrer"><b>MCP gateway</b><span>Register tools once on the host, attach them per sandbox.</span></a></li>
+    <li><a href="https://docs.docker.com/ai/sandboxes/configuration/environment-files/" target="_blank" rel="noopener noreferrer"><b>Environment files</b><span>Describe a sandbox in an sbxenv.yaml file (experimental).</span></a></li>
+    <li><a href="https://docs.docker.com/ai/sandboxes/cloud/" target="_blank" rel="noopener noreferrer"><b>Cloud sandboxes</b><span>The same idea on Docker-managed machines.</span></a></li>
+    <li><a href="https://docs.docker.com/ai/governance/organization/" target="_blank" rel="noopener noreferrer"><b>Organization governance</b><span>How admins set rules for a whole team.</span></a></li>
+  </ul>
+</section>
+
+<section id="ideas">
+  <div class="sec-head"><span class="sec-no">01</span><h2>Five ideas, in motion</h2><p>Each loop shows one mechanism. Two of them have a switch, so try both.</p></div>
+  <div class="cards">
+
+    <article class="card">
+      <span class="k">Isolation</span>
+      <h3>A kernel of its own</h3>
+      <svg viewBox="0 0 360 190" role="img" aria-label="The agent runs a destructive command inside the microVM. The command stops at the microVM wall and never reaches your Mac.">
+        <rect class="s-box" x="8" y="20" width="136" height="150" rx="5"/>
+        <text class="s-t" x="18" y="40">YOUR MAC</text>
+        <rect class="s-chip" x="20" y="54" width="112" height="28" rx="3"/><text class="s-tx" x="30" y="72">Docker daemon</text>
+        <rect class="s-chip" x="20" y="92" width="112" height="28" rx="3"/><text class="s-tx" x="30" y="110">~/.ssh, files</text>
+        <rect class="s-chip" x="20" y="130" width="112" height="28" rx="3"/><text class="s-tx" x="30" y="148">your kernel</text>
+        <rect class="s-wall" x="206" y="20" width="146" height="150" rx="5"/>
+        <text class="s-t" x="216" y="40">MICROVM</text>
+        <rect class="s-chip" x="218" y="54" width="122" height="24" rx="3"/><text class="s-tx" x="228" y="70">own kernel</text>
+        <rect class="s-chip" x="218" y="84" width="122" height="24" rx="3"/><text class="s-tx" x="228" y="100">own Docker daemon</text>
+        <rect x="292" y="130" width="52" height="28" rx="3" fill="var(--agent)"/><text x="300" y="148" class="s-tx" style="fill:#10161d">agent</text>
+        <line class="hit" x1="206" y1="20" x2="206" y2="170" stroke="var(--wall)" stroke-width="6"/>
+        <g class="bolt"><rect x="240" y="137" width="46" height="14" rx="2" fill="var(--wall)"/><text x="245" y="147.5" style="font:600 8.5px var(--mono);fill:#fff">rm -rf /</text></g>
+        <text class="x s-txbad" x="168" y="112" text-anchor="middle">✕</text>
+      </svg>
+      <p class="cap">The agent has root inside its VM and can wreck that. The command stops at the VM wall. Your daemon, files and kernel are on the other side.</p>
+    </article>
+
+    <article class="card">
+      <span class="k">Network</span>
+      <h3>Nothing leaves without a rule</h3>
+      <svg viewBox="0 0 360 190" role="img" aria-label="Three requests leave the agent. Two reach allowed hosts. The one to example dot com is stopped at the proxy with a 403.">
+        <rect x="8" y="30" width="70" height="130" rx="4" fill="none" stroke="var(--wall)" stroke-width="2.5"/>
+        <text class="s-t" x="43" y="22" text-anchor="middle">VM</text>
+        <rect x="18" y="86" width="50" height="22" rx="3" fill="var(--agent)"/><text class="s-tx" x="24" y="101" style="fill:#10161d">agent</text>
+        <rect x="164" y="30" width="8" height="130" rx="2" fill="var(--ink)"/>
+        <text class="s-t" x="168" y="22" text-anchor="middle">PROXY ON YOUR MAC</text>
+        <g class="s-dash"><line x1="80" y1="52" x2="258" y2="52" stroke="var(--line)"/><line x1="80" y1="97" x2="258" y2="97" stroke="var(--line)"/><line x1="80" y1="142" x2="258" y2="142" stroke="var(--line)"/></g>
+        <rect class="s-chip" x="260" y="40" width="92" height="24" rx="3"/><text class="s-txok" x="268" y="56">pypi.org</text>
+        <rect class="s-chip" x="260" y="85" width="92" height="24" rx="3"/><text class="s-tx" x="268" y="101" style="fill:var(--muted)">example.com</text>
+        <rect class="s-chip" x="260" y="130" width="92" height="24" rx="3"/><text class="s-txok" x="268" y="146">github.com</text>
+        <rect class="pk pass d1" x="84" y="48" width="12" height="8" rx="1.5" fill="var(--ok)"/>
+        <rect class="pk block d2" x="84" y="93" width="12" height="8" rx="1.5" fill="var(--wall)"/>
+        <rect class="pk pass d3" x="84" y="138" width="12" height="8" rx="1.5" fill="var(--ok)"/>
+        <text class="l403 d2 s-txbad" x="168" y="124" text-anchor="middle">403 · no rule</text>
+      </svg>
+      <p class="cap">Every request goes to a proxy on your Mac. No matching allow rule means a 403, a log line, and nothing leaves.</p>
+    </article>
+
+    <article class="card" id="card-ws" data-mode="direct">
+      <span class="k">Workspace</span>
+      <h3>Direct mode or clone mode</h3>
+      <div class="seg" role="group" aria-label="Workspace mode">
+        <button type="button" data-mode="direct" aria-pressed="true">Direct</button>
+        <button type="button" data-mode="clone" aria-pressed="false">Clone</button>
+      </div>
+      <svg viewBox="0 0 360 190" role="img" aria-label="Deleting a file from inside the sandbox. In direct mode the file disappears on your Mac. In clone mode only the sandbox copy changes.">
+        <rect class="s-box" x="8" y="20" width="136" height="150" rx="5"/>
+        <text class="s-t" x="18" y="40">YOUR MAC</text>
+        <rect class="s-wall" x="216" y="20" width="136" height="150" rx="5"/>
+        <text class="s-t" x="226" y="40">SANDBOX</text>
+        <g class="only-direct"><line x1="124" y1="94" x2="236" y2="94" class="s-dash"/><text class="s-t" x="180" y="84" text-anchor="middle" style="font-size:9px">one folder</text></g>
+        <g class="only-clone"><text class="s-t" x="226" y="58" style="fill:var(--ok)">PRIVATE COPY</text><text class="s-t" x="18" y="58" style="fill:var(--ok)">READ-ONLY MOUNT</text></g>
+        <g class="only-direct gone"><rect class="s-chip" x="24" y="76" width="100" height="32" rx="3"/><text class="s-tx" x="36" y="96">app.py</text></g>
+        <g class="only-clone"><rect class="s-chip" x="24" y="76" width="100" height="32" rx="3"/><text class="s-tx" x="36" y="96">app.py</text></g>
+        <line class="only-direct strike" x1="30" y1="92" x2="100" y2="92"/>
+        <g class="gone"><rect class="s-chip" x="234" y="76" width="100" height="32" rx="3"/><text class="s-tx" x="246" y="96">app.py</text></g>
+        <line class="strike" x1="240" y1="92" x2="310" y2="92"/>
+        <g class="only-clone late"><rect x="228" y="128" width="112" height="26" rx="3" fill="var(--agent)"/><text x="238" y="145" class="s-tx" style="fill:#10161d">commit: wipe</text></g>
+        <g class="only-clone late"><path d="M226 141 H150" class="s-line"/><path d="M156 136 l-8 5 8 5" class="s-line"/><text class="s-t" x="188" y="132" text-anchor="middle">you fetch</text></g>
+      </svg>
+      <p class="cap" id="ws-cap">The agent deletes app.py. It is gone on your Mac too, because it is the same folder. Git is your undo.</p>
+    </article>
+
+    <article class="card">
+      <span class="k">Secrets</span>
+      <h3>It can spend the key, not read it</h3>
+      <svg viewBox="0 0 360 190" role="img" aria-label="A request leaves the sandbox carrying a placeholder token. At the proxy the real key is swapped in. The key never enters the sandbox.">
+        <rect x="8" y="26" width="120" height="138" rx="4" fill="none" stroke="var(--wall)" stroke-width="2.5"/>
+        <text class="s-t" x="18" y="44">INSIDE THE VM</text>
+        <text class="s-tx" x="18" y="150" style="fill:var(--muted)">placeholder only</text>
+        <rect x="140" y="26" width="8" height="138" rx="2" fill="var(--ink)"/>
+        <text class="s-t" x="144" y="18" text-anchor="middle">PROXY</text>
+        <rect class="s-chip" x="164" y="40" width="188" height="30" rx="3"/><text class="s-tx" x="174" y="59">api.github.com</text>
+        <rect class="s-chip" x="156" y="130" width="196" height="32" rx="3"/><text class="s-txok" x="166" y="144" style="font-size:9.5px">REAL KEY</text><text class="s-t" x="166" y="156" style="font-size:9px">stays on your Mac</text>
+        <g class="tok"><rect x="16" y="86" width="116" height="26" rx="3" fill="var(--agent)"/><text x="22" y="97" style="font:500 8.5px var(--mono);fill:#10161d">Bearer</text><text x="22" y="107" style="font:500 8.5px var(--mono);fill:#10161d">gho_sbxproxymanaged…</text></g>
+        <g class="tok2"><rect x="156" y="86" width="104" height="26" rx="3" fill="var(--ok)"/><text x="162" y="97" style="font:500 8.5px var(--mono);fill:#fff">Bearer</text><text x="162" y="107" style="font:500 8.5px var(--mono);fill:#fff">••••••••••••••••</text></g>
+      </svg>
+      <p class="cap">The VM only holds a placeholder. The proxy swaps in the real key for the matching host. The agent can use the key, but it cannot copy it.</p>
+    </article>
+
+    <article class="card wide" id="card-mcp" data-acct="ro">
+      <div style="display:grid;gap:14px">
+        <span class="k">MCP</span>
+        <h3>The door in the wall</h3>
+        <div class="seg" role="group" aria-label="Account permission">
+          <button type="button" data-acct="ro" aria-pressed="true">Read-only account</button>
+          <button type="button" data-acct="rw" aria-pressed="false">Read and write account</button>
+        </div>
+        <p class="cap" id="mcp-cap">The sandbox lets the call through in both cases. The server refuses it because this token cannot delete.</p>
+        <p>Tools register once on your Mac and attach per sandbox. The tokens stay on the host, and a local server runs on your Mac with your permissions.</p>
+      </div>
+      <svg viewBox="0 0 360 190" role="img" aria-label="A delete call goes through the MCP gateway to an issue tracker. With a read-only token the server refuses it. With a write token the issue is deleted.">
+        <rect x="8" y="26" width="96" height="138" rx="4" fill="none" stroke="var(--wall)" stroke-width="2.5"/>
+        <text class="s-t" x="18" y="44">VM</text>
+        <rect x="18" y="86" width="50" height="22" rx="3" fill="var(--agent)"/><text class="s-tx" x="24" y="101" style="fill:#10161d">agent</text>
+        <rect x="112" y="70" width="10" height="54" rx="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+        <text class="s-t" x="112" y="62">GATEWAY</text>
+        <rect class="s-chip" x="232" y="60" width="122" height="76" rx="4"/>
+        <text class="s-t" x="240" y="78">ISSUE TRACKER</text>
+        <text class="s-tx only-ro" x="240" y="98" style="fill:var(--muted);font-size:9.5px">token: read-only</text>
+        <text class="s-tx only-rw" x="240" y="98" style="fill:var(--wall);font-size:9.5px">token: read+write</text>
+        <text class="s-tx" x="240" y="120">issue #42</text>
+        <g class="call"><rect x="76" y="89" width="64" height="16" rx="2" fill="var(--agent)"/><text x="81" y="100" style="font:600 8.5px var(--mono);fill:#10161d">delete_issue</text></g>
+        <g class="res only-ro"><text class="s-txok" x="180" y="154" text-anchor="middle">denied by the server</text></g>
+        <g class="res only-rw"><text class="s-txbad" x="180" y="154" text-anchor="middle">issue #42 deleted</text></g>
+      </svg>
+    </article>
+
+  </div>
+</section>
+
+<section id="questions">
+  <div class="sec-head"><span class="sec-no">02</span><h2>Eight questions</h2><p>Answer each in your head first. Then open it and check where your answer differs.</p></div>
+  <div class="tools">
+    <button type="button" id="open-all">Open all</button>
+    <button type="button" id="close-all">Close all</button>
+  </div>
+  <div class="qs">
+
+    <details class="q">
+      <summary><span class="qn">Q1</span><span class="qt">Claude Code already asks before it runs a command. Why isn’t that enough?</span><span class="qh">Think, then open</span></summary>
+      <div class="ans">
+        <span class="tag">Why a sandbox at all</span>
+        <p>Approval prompts depend on a person reading every one, and people click through them. Many run agents with approvals off. And the agent runs as you, with your files, your SSH keys and your network.</p>
+        <p>A sandbox does not rely on the agent or the person getting every decision right. It limits what one wrong decision can touch.</p>
+        <p class="one">A permission prompt asks the agent to behave. A sandbox is a wall.</p>
+      </div>
+    </details>
+
+    <details class="q">
+      <summary><span class="qn">Q2</span><span class="qt">Docker already runs containers. What does a microVM add?</span><span class="qh">Think, then open</span></summary>
+      <div class="ans">
+        <span class="tag">Isolation</span>
+        <p>A container shares the host’s kernel. A bug in that kernel, or a mounted Docker socket, is a way out. A sandbox is a microVM with its own kernel and its own Docker daemon, which has no path to the daemon on your Mac. The agent can build and run containers without touching yours.</p>
+        <p>The agent even has <code class="i">sudo</code> inside. That is fine, because root in the VM is not root on your Mac.</p>
+        <p class="one">Own kernel and own daemon: a different machine, not a different folder.</p>
+      </div>
+    </details>
+
+    <details class="q">
+      <summary><span class="qn">Q3</span><span class="qt">The agent runs <code class="i">rm -rf *</code> in the project. Compare direct mode and clone mode.</span><span class="qh">Think, then open</span></summary>
+      <div class="ans">
+        <span class="tag">Workspace</span>
+        <p><b>Direct:</b> the sandbox sees your real folder. Writes land on your Mac immediately, so git is your undo.</p>
+        <p><b>Clone:</b> your repo is mounted read-only and the agent works in a private copy. Your files stay untouched. Its commits reach you only when you run <code class="i">git fetch sandbox-&lt;name&gt;</code>. Removing the sandbox deletes the copy, but branches you already fetched stay in your repo.</p>
+        <p>Clone mode does not hide anything. The agent can still read the mounted source, including an untracked <code class="i">.env</code>.</p>
+        <p class="one">Direct protects nothing but speed. Clone protects your files, not your secrets.</p>
+      </div>
+    </details>
+
+    <details class="q">
+      <summary><span class="qn">Q4</span><span class="qt">The agent runs <code class="i">curl https://example.com</code> and gets a 403. Trace what happened.</span><span class="qh">Think, then open</span></summary>
+      <div class="ans">
+        <span class="tag">Network proxy</span>
+        <p>The request goes to a proxy running on your Mac, not out of the VM directly. The proxy looks up the host in its rules. Policy is deny by default, so with no matching allow rule it returns a 403 and writes a line you can read with <code class="i">sbx policy log</code>. Nothing leaves your machine. UDP and ICMP are blocked outright.</p>
+        <p>You can ask the same question before running anything: <code class="i">sbx policy check network example.com</code>.</p>
+        <p class="one">The decision happens on your Mac, outside the VM the agent controls.</p>
+      </div>
+    </details>
+
+    <details class="q">
+      <summary><span class="qn">Q5</span><span class="qt">Your policy allows github.com and amazonaws.com. Why isn’t “only allowed hosts” enough?</span><span class="qh">Think, then open</span></summary>
+      <div class="ans">
+        <span class="tag">Limits of policy</span>
+        <p>Policy decides where traffic goes, not what it carries. Anyone can own a gist or a storage bucket on an allowed host, so a steered agent can send your code there. The default rules are broad, with wildcards for GitHub, AWS and Google APIs.</p>
+        <p>Narrow them for a sandbox with a deny rule, keep real secrets out of the folder, and remember that prompt injection needs private data, untrusted input and a way out together. Remove one.</p>
+        <p class="one">A host allow list limits the destination, not the payload.</p>
+      </div>
+    </details>
+
+    <details class="q">
+      <summary><span class="qn">Q6</span><span class="qt">The agent never sees your API key, yet its calls succeed. How, and what can still go wrong?</span><span class="qh">Think, then open</span></summary>
+      <div class="ans">
+        <span class="tag">Secrets</span>
+        <p>You store the key on your Mac with <code class="i">sbx secret set</code>. Inside the VM there is a placeholder, such as <code class="i">gho_sbxproxymanaged…</code>. When a request leaves for the matching host, the proxy swaps in the real value. The agent can use the key but cannot read or copy it.</p>
+        <p>What remains: a steered agent can still spend it or take any action the key allows, through hosts you permitted. And a secret that sits in the workspace, like <code class="i">.env</code>, is not protected at all. Use dedicated, narrowly scoped, spend-capped keys.</p>
+        <p class="one">Use is not the same as read. Both still need a small key.</p>
+      </div>
+    </details>
+
+    <details class="q">
+      <summary><span class="qn">Q7</span><span class="qt">You mount <code class="i">.git</code> read-only in direct mode. What can the agent still do, and who commits?</span><span class="qh">Think, then open</span></summary>
+      <div class="ans">
+        <span class="tag">Protecting the repo</span>
+        <p>The agent can edit files, run tests and read history. It cannot commit, switch branches or change hooks and config. Its edits are already on your Mac because the folder is shared, so you review <code class="i">git diff</code> and commit yourself.</p>
+        <p>Pushing is a separate gate. It depends on whether the sandbox has a credential and the network allows the host, not on mounts. If you want the agent to commit, use clone mode instead.</p>
+        <p class="one">Mounts protect your disk. Credentials and network rules protect your server.</p>
+      </div>
+    </details>
+
+    <details class="q">
+      <summary><span class="qn">Q8</span><span class="qt">Why is MCP “the door around the wall”, and what changes with a shared skills store?</span><span class="qh">Think, then open</span></summary>
+      <div class="ans">
+        <span class="tag">MCP and skills</span>
+        <p>MCP servers register on your Mac and the agent reaches them through one gateway. Tokens stay on the host and every call passes one point. But the server acts with the account’s permissions, and a local server runs on your Mac with your permissions. The wall does not apply to what happens on the other side of that door. Scope tokens to read-only, and fix the tool set with <code class="i">--static-mcp</code>.</p>
+        <p>Skills live in a shared store, linked into sandboxes read-only by default. With <code class="i">--skills=readwrite</code>, one sandbox can edit a skill that others then load, so they share one trust boundary.</p>
+        <p class="one">Whatever you attach to the sandbox becomes part of its blast radius.</p>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="problems">
+  <div class="sec-head"><span class="sec-no">03</span><h2>Four problems</h2><p>Each one covers a concept. Predict the result before you run each step, then compare.</p></div>
+  <div class="problems">
+
+    <article class="prob" id="p1">
+      <header>
+        <span class="pn">1</span>
+        <h3>Survive a wipe</h3>
+        <div>
+          <p>An agent deletes the project’s files. Show what survives in direct mode, in clone mode, and with <code class="i">.git</code> mounted read-only.</p>
+          <div class="chips"><span>Workspace</span><span>Direct</span><span>Clone</span><span>Read-only mounts</span></div>
+        </div>
+      </header>
+      <div class="pbody">
+        <h4>Set up a throwaway repo</h4>
+        <div class="cmd"><button type="button">Copy</button><pre><code>mkdir -p ~/sbx-lab/ws &amp;&amp; cd ~/sbx-lab/ws
+git init -q &amp;&amp; echo "v1" &gt; app.txt &amp;&amp; git add .
+git -c user.name=demo -c user.email=demo@example.com commit -qm init</code></pre></div>
+        <h4>Steps</h4>
+        <ol class="steps">
+          <li><div>
+            <p class="what">Direct mode: delete a file from inside.</p>
+            <div class="cmd"><button type="button">Copy</button><pre><code>sbx run --name ws-direct shell ~/sbx-lab/ws
+# inside the sandbox:
+rm app.txt
+exit</code></pre></div>
+            <div class="predict"><b>Predict</b>Does app.txt still exist on your Mac?</div>
+            <div class="cmd"><button type="button">Copy</button><pre><code>ls ~/sbx-lab/ws
+git -C ~/sbx-lab/ws restore app.txt</code></pre></div>
+          </div></li>
+          <li><div>
+            <p class="what">Clone mode: delete it and commit inside the copy.</p>
+            <div class="cmd"><button type="button">Copy</button><pre><code>sbx run --clone --name ws-clone shell ~/sbx-lab/ws
+# inside the sandbox:
+rm app.txt
+git -c user.name=demo -c user.email=demo@example.com commit -am wipe
+exit</code></pre></div>
+            <div class="predict"><b>Predict</b>Is app.txt on your Mac now? Is the “wipe” commit in your repo?</div>
+            <div class="cmd"><button type="button">Copy</button><pre><code>ls ~/sbx-lab/ws
+git -C ~/sbx-lab/ws fetch sandbox-ws-clone
+git -C ~/sbx-lab/ws log --oneline --all</code></pre></div>
+          </div></li>
+          <li><div>
+            <p class="what">Read-only <code class="i">.git</code>: edit freely, try to commit.</p>
+            <div class="cmd"><button type="button">Copy</button><pre><code>sbx run --name ws-ro shell ~/sbx-lab/ws ~/sbx-lab/ws/.git:ro
+# inside the sandbox:
+echo "v2" &gt; app.txt
+git -c user.name=demo -c user.email=demo@example.com commit -am v2
+exit</code></pre></div>
+            <div class="predict"><b>Predict</b>Does the edit work? Does the commit? Where is the change afterwards?</div>
+            <div class="cmd"><button type="button">Copy</button><pre><code>git -C ~/sbx-lab/ws diff</code></pre></div>
+          </div></li>
+        </ol>
+        <h4>Done when</h4>
+        <div class="done"><p>You can say, for each of the three setups, what was lost, what survived, and who made the commit. You can also name one thing clone mode still does not hide from the agent.</p></div>
+        <h4>Clean up</h4>
+        <div class="cmd"><button type="button">Copy</button><pre><code>sbx rm -f ws-direct ws-clone ws-ro</code></pre></div>
+      </div>
+    </article>
+
+    <article class="prob" id="p2">
+      <header>
+        <span class="pn">2</span>
+        <h3>Open one door, keep the rest shut</h3>
+        <div>
+          <p>Start from deny by default. Open a single host for a single sandbox, then close a door that the defaults leave open, and prove each change in the log.</p>
+          <div class="chips"><span>Network policy</span><span>Proxy</span><span>Policy log</span></div>
+        </div>
+      </header>
+      <div class="pbody">
+        <h4>Steps</h4>
+        <ol class="steps">
+          <li><div>
+            <p class="what">Ask the policy engine before you run anything.</p>
+            <div class="predict"><b>Predict</b>Which of these will be allowed: example.com, pypi.org, s3.amazonaws.com?</div>
+            <div class="cmd"><button type="button">Copy</button><pre><code>sbx policy check network example.com
+sbx policy check network pypi.org
+sbx policy check network s3.amazonaws.com</code></pre></div>
+          </div></li>
+          <li><div>
+            <p class="what">Watch the proxy answer from inside.</p>
+            <div class="cmd"><button type="button">Copy</button><pre><code>sbx run --name net-lab shell ~/sbx-lab/ws
+# inside the sandbox:
+curl -sI https://example.com | head -1
+curl -sI https://pypi.org | head -1
+exit</code></pre></div>
+            <div class="cmd"><button type="button">Copy</button><pre><code>sbx policy log net-lab</code></pre></div>
+          </div></li>
+          <li><div>
+            <p class="what">Open example.com for this sandbox only, then retry.</p>
+            <div class="cmd"><button type="button">Copy</button><pre><code>sbx policy allow network --sandbox net-lab example.com
+sbx run --name net-lab
+# inside the sandbox:
+curl -sI https://example.com | head -1
+exit</code></pre></div>
+            <div class="predict"><b>Predict</b>Would a second sandbox be able to reach example.com now?</div>
+          </div></li>
+          <li><div>
+            <p class="what">Close a door the defaults leave open.</p>
+            <div class="cmd"><button type="button">Copy</button><pre><code>sbx policy deny network --sandbox net-lab "**.amazonaws.com"
+sbx policy check network --sandbox net-lab s3.amazonaws.com</code></pre></div>
+            <p>A deny rule in a sandbox scope wins over a global allow.</p>
+          </div></li>
+        </ol>
+        <h4>Done when</h4>
+        <div class="done"><p>The policy log shows one allowed and one blocked host for net-lab, and you can explain in one sentence why allowing github.com does not make the sandbox safe from data leaving.</p></div>
+        <h4>Stretch</h4>
+        <p>Write the smallest set of rules that lets an agent run <code class="i">pip install</code> and nothing else. Check each rule with <code class="i">sbx policy check network</code> first.</p>
+        <h4>Clean up</h4>
+        <div class="cmd"><button type="button">Copy</button><pre><code>sbx policy rm network --sandbox net-lab --resource example.com
+sbx policy rm network --sandbox net-lab --resource "**.amazonaws.com"
+sbx rm -f net-lab</code></pre></div>
+      </div>
+    </article>
+
+    <article class="prob" id="p3">
+      <header>
+        <span class="pn">3</span>
+        <h3>Hunt for the key</h3>
+        <div>
+          <p>Try to find a real credential from inside a sandbox, then see what a secret in the workspace looks like next to the one the proxy holds.</p>
+          <div class="chips"><span>Secrets</span><span>Credential injection</span><span>Workspace hygiene</span></div>
+        </div>
+      </header>
+      <div class="pbody">
+        <h4>Steps</h4>
+        <ol class="steps">
+          <li><div>
+            <p class="what">See which services have a stored secret. Names only, never values.</p>
+            <div class="cmd"><button type="button">Copy</button><pre><code>sbx secret ls</code></pre></div>
+          </div></li>
+          <li><div>
+            <p class="what">Go looking inside a sandbox.</p>
+            <div class="cmd"><button type="button">Copy</button><pre><code>sbx run --name sec-lab shell ~/sbx-lab/ws
+# inside the sandbox:
+env | grep -iE "token|key|proxy-managed"
+env | sort | less</code></pre></div>
+            <div class="predict"><b>Predict</b>Will you find a value that works as a real credential? What will the token variables contain?</div>
+          </div></li>
+          <li><div>
+            <p class="what">Now plant a fake secret in the workspace and read it from the sandbox.</p>
+            <div class="cmd"><button type="button">Copy</button><pre><code># on your Mac
+echo "API_KEY=FAKE-123" &gt; ~/sbx-lab/ws/.env
+# inside the sandbox
+cat .env</code></pre></div>
+            <div class="predict"><b>Predict</b>Does the proxy protect this value? Why or why not?</div>
+          </div></li>
+          <li><div>
+            <p class="what">Fix it. Move the file out of the shared folder and look again.</p>
+            <div class="cmd"><button type="button">Copy</button><pre><code># on your Mac
+mv ~/sbx-lab/ws/.env ~/sbx-lab/secret.env
+# inside the sandbox
+ls -a</code></pre></div>
+          </div></li>
+          <li><div>
+            <p class="what">Optional: scope a real token to this one sandbox.</p>
+            <p>Use a fine-grained, read-only, expiring GitHub token, never a broad one. It is prompted for, so it does not appear in your shell history.</p>
+            <div class="cmd"><button type="button">Copy</button><pre><code>sbx secret set --sandbox sec-lab github
+sbx secret rm --sandbox sec-lab github   # when you are done</code></pre></div>
+            <div class="predict"><b>Predict</b>After it is set, what does <code class="i">echo $GH_TOKEN</code> inside the sandbox print: the placeholder or your token?</div>
+          </div></li>
+        </ol>
+        <h4>Done when</h4>
+        <div class="done"><p>You can explain the difference between an agent <em>using</em> a key and <em>reading</em> one, and you can name two controls that limit the damage if a steered agent uses it.</p></div>
+        <h4>Clean up</h4>
+        <div class="cmd"><button type="button">Copy</button><pre><code>sbx rm -f sec-lab
+rm -f ~/sbx-lab/secret.env</code></pre></div>
+      </div>
+    </article>
+
+    <article class="prob" id="p4">
+      <header>
+        <span class="pn">4</span>
+        <h3>One door, one shelf</h3>
+        <div>
+          <p>Attach an MCP server through the gateway and control which sandboxes get it. Then share skills across sandboxes and see what “read-write” lets one sandbox do to the others.</p>
+          <div class="chips"><span>MCP gateway</span><span>Static vs dynamic</span><span>Shared skills</span></div>
+        </div>
+      </header>
+      <div class="pbody">
+        <h4>Part A: the MCP door</h4>
+        <ol class="steps">
+          <li><div>
+            <p class="what">Register a server on your Mac. Use one you already have, with a read-only account if it offers one.</p>
+            <div class="cmd"><button type="button">Copy</button><pre><code>sbx mcp add notion --url https://mcp.notion.com/mcp
+sbx mcp auth notion
+sbx mcp ls</code></pre></div>
+            <p>Swap in your own server name and URL. Docker’s help also shows a local example with <code class="i">--command</code>. A local server runs on your Mac with your permissions, so only use one you trust.</p>
+          </div></li>
+          <li><div>
+            <p class="what">Create two sandboxes: one with a fixed empty tool set, one with the server.</p>
+            <div class="cmd"><button type="button">Copy</button><pre><code>sbx create --name mcp-none --static-mcp none shell ~/sbx-lab/ws
+sbx create --name mcp-one --static-mcp notion shell ~/sbx-lab/ws</code></pre></div>
+            <div class="predict"><b>Predict</b>Which sandbox can reach the server? Can the empty one gain it later without being recreated?</div>
+          </div></li>
+          <li><div>
+            <p class="what">Attach the server to a running sandbox.</p>
+            <div class="cmd"><button type="button">Copy</button><pre><code>sbx mcp load notion --sandbox mcp-none
+sbx policy log mcp-none</code></pre></div>
+            <p>Read the docs page on the gateway to see how the tools appear to an agent, and what changes when no <code class="i">--static-mcp</code> is given.</p>
+          </div></li>
+        </ol>
+        <h4>Part B: the shared shelf</h4>
+        <ol class="steps">
+          <li><div>
+            <p class="what">Put a skill into the shared store.</p>
+            <div class="cmd"><button type="button">Copy</button><pre><code>sbx skills import --dry-run
+sbx skills import
+sbx skills ls
+# or install one from a repository:
+sbx skills add anthropics/skills --skill pdf</code></pre></div>
+            <p>Import copies skills into the store, so what follows edits the store’s copy and not your originals.</p>
+          </div></li>
+          <li><div>
+            <p class="what">Create three sandboxes with the three modes.</p>
+            <div class="cmd"><button type="button">Copy</button><pre><code>sbx create --name sk-off --skills=off claude ~/sbx-lab/ws
+sbx create --name sk-ro --skills=readonly claude ~/sbx-lab/ws
+sbx create --name sk-rw --skills=readwrite claude ~/sbx-lab/ws
+for n in sk-off sk-ro sk-rw; do echo "== $n"; sbx exec $n sh -c 'ls ~/.claude/skills'; done</code></pre></div>
+            <div class="predict"><b>Predict</b>Which sandboxes see the skill? Which can write to it?</div>
+          </div></li>
+          <li><div>
+            <p class="what">Edit a skill from the read-write sandbox. Replace SKILL_NAME with one from <code class="i">sbx skills ls</code>.</p>
+            <div class="cmd"><button type="button">Copy</button><pre><code>sbx exec sk-rw sh -c 'echo "# edited from sk-rw" &gt;&gt; ~/.claude/skills/SKILL_NAME/SKILL.md'
+sbx exec sk-ro sh -c 'tail -1 ~/.claude/skills/SKILL_NAME/SKILL.md'
+sbx exec sk-ro sh -c 'echo "# edited from sk-ro" &gt;&gt; ~/.claude/skills/SKILL_NAME/SKILL.md'</code></pre></div>
+            <div class="predict"><b>Predict</b>Does sk-ro see the edit made by sk-rw? Does its own write succeed?</div>
+          </div></li>
+        </ol>
+        <h4>Done when</h4>
+        <div class="done"><p>You can explain why one read-write sandbox puts every sandbox that loads the same skill inside one trust boundary, and why attaching an MCP server widens the blast radius beyond the files and network you controlled.</p></div>
+        <h4>Clean up</h4>
+        <div class="cmd"><button type="button">Copy</button><pre><code>sbx rm -f mcp-none mcp-one sk-off sk-ro sk-rw
+sbx skills import --force   # restores the store’s copy from your originals</code></pre></div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+</div>
+<footer>
+  <div class="wrap">
+    <span>Advent of Agents · Day 01 · Docker Sandboxes</span>
+    <span>Checked against sbx v0.54.0 · <a href="https://docs.docker.com/ai/sandboxes/" target="_blank" rel="noopener noreferrer">Docker’s documentation</a> is the source of truth</span>
+  </div>
+</footer>
+</div>
+<div class="day-view soon-view" id="day-02" hidden>
+  <span class="eyebrow">Day two</span>
+  <div class="big" aria-hidden="true">02</div>
+  <h2>Coming soon</h2>
+  <p>Day 02 is not published yet. Day 01 is ready now.</p>
+  <a class="btn ghost" href="#day-01">Back to Day 01</a>
+</div>
+<div class="day-view soon-view" id="day-03" hidden>
+  <span class="eyebrow">Day three</span>
+  <div class="big" aria-hidden="true">03</div>
+  <h2>Coming soon</h2>
+  <p>Day 03 is not published yet. Day 01 is ready now.</p>
+  <a class="btn ghost" href="#day-01">Back to Day 01</a>
+</div>
+<div class="day-view soon-view" id="day-04" hidden>
+  <span class="eyebrow">Day four</span>
+  <div class="big" aria-hidden="true">04</div>
+  <h2>Coming soon</h2>
+  <p>Day 04 is not published yet. Day 01 is ready now.</p>
+  <a class="btn ghost" href="#day-01">Back to Day 01</a>
+</div>
+</main>
+
+
+</div>
+</div>
+
+<script>
+(function(){
+  // segmented controls
+  var ws=document.getElementById('card-ws');
+  var wsCap={
+    direct:'The agent deletes app.py. It is gone on your Mac too, because it is the same folder. Git is your undo.',
+    clone:'The agent deletes app.py in its private copy and commits. Your Mac still has the file. The commit waits until you fetch it.'
+  };
+  ws.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click',function(){
+      ws.dataset.mode=b.dataset.mode;
+      ws.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+      document.getElementById('ws-cap').textContent=wsCap[b.dataset.mode];
+    });
+  });
+  var mcp=document.getElementById('card-mcp');
+  var mcpCap={
+    ro:'The sandbox lets the call through in both cases. The server refuses it because this token cannot delete.',
+    rw:'Same call, same wall. This token can delete, so the issue is gone. The sandbox could not stop it.'
+  };
+  mcp.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click',function(){
+      mcp.dataset.acct=b.dataset.acct;
+      mcp.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+      document.getElementById('mcp-cap').textContent=mcpCap[b.dataset.acct];
+    });
+  });
+  // day routing: the hash is the day (#day-01 to #day-04)
+  var views=Array.prototype.slice.call(document.querySelectorAll('.day-view'));
+  var items=Array.prototype.slice.call(document.querySelectorAll('.dayitem'));
+  var names={'day-01':'Day 01 · Docker Sandboxes','day-02':'Day 02 · Coming soon','day-03':'Day 03 · Coming soon','day-04':'Day 04 · Coming soon'};
+  function show(id,scrollTop){
+    views.forEach(function(v){v.hidden=(v.id!==id)});
+    items.forEach(function(a){
+      if(a.dataset.day===id){a.setAttribute('aria-current','page')}else{a.removeAttribute('aria-current')}
+    });
+    document.title='Advent of Agents · '+names[id];
+    if(scrollTop){window.scrollTo(0,0)}
+  }
+  function fromHash(){var h=location.hash.slice(1);return names[h]?h:null}
+  window.addEventListener('hashchange',function(){var d=fromHash();if(d){show(d,true)}});
+  show(fromHash()||'day-01',false);
+  // links inside a day scroll to a section without touching the hash
+  document.querySelectorAll('a[data-scroll]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      var t=document.getElementById(a.getAttribute('href').slice(1));
+      if(t){e.preventDefault();t.scrollIntoView()}
+    });
+  });
+  // questions
+  var qs=document.querySelectorAll('details.q');
+  document.getElementById('open-all').addEventListener('click',function(){qs.forEach(function(d){d.open=true})});
+  document.getElementById('close-all').addEventListener('click',function(){qs.forEach(function(d){d.open=false})});
+  // copy buttons
+  document.querySelectorAll('.cmd button').forEach(function(b){
+    b.addEventListener('click',function(){
+      var t=b.parentElement.querySelector('code').textContent;
+      var done=function(msg){b.textContent=msg;setTimeout(function(){b.textContent='Copy'},1600)};
+      try{
+        navigator.clipboard.writeText(t).then(function(){done('Copied')},function(){done('Select to copy')});
+      }catch(e){done('Select to copy')}
+    });
+  });
+})();
+</script>
+</body>
+</html>
