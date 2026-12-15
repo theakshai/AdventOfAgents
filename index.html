@@ -586,87 +586,94 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <button type="button" id="open-all">Expand all</button>
     <button type="button" id="close-all">Collapse all</button>
     <span class="count" id="q-count" aria-live="polite">0 of 8 answers shown</span>
-  </div></div><p>Answer each in your head first. Then open it and check where your answer differs.</p></div>
+  </div></div><p>These have no one-line answers. Argue it out first, then open the answer and see where your reasoning differs.</p></div>
   <div class="qs">
 
     <div class="q" data-open="false">
-      <h3><button type="button" class="qbtn" id="q1-b" aria-expanded="false" aria-controls="q1-p"><span class="qn">Q1</span><span class="qt">Claude Code already asks before it runs a command. Why isn’t that enough?</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
+      <h3><button type="button" class="qbtn" id="q1-b" aria-expanded="false" aria-controls="q1-p"><span class="qn">Q1</span><span class="qt">You run the agent with approvals off, inside a sandbox. Name three things it can still hurt.</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
       <div class="qpanel" id="q1-p" role="region" aria-labelledby="q1-b"><div class="qinner"><div class="ans">
-        <span class="tag">Why a sandbox at all</span>
-        <p>Approval prompts depend on a person reading every one, and people click through them. Many run agents with approvals off. And the agent runs as you, with your files, your SSH keys and your network.</p>
-        <p>A sandbox does not rely on the agent or the person getting every decision right. It limits what one wrong decision can touch.</p>
-        <p class="one">A permission prompt asks the agent to behave. A sandbox is a wall.</p>
+        <span class="tag">Where the wall stops</span>
+        <p><b>The workspace you mounted.</b> In direct mode it can delete or rewrite real files, and git only restores what was committed. An untracked <code class="i">.env</code> or a build folder is gone for good. In clone mode it can still <em>read</em> the mounted source, secrets included.</p>
+        <p><b>Anything the network policy allows.</b> The proxy matches hosts, not intent. Every allowed host is a channel the agent can use.</p>
+        <p><b>Anything that runs on your Mac through the gateway,</b> such as a local MCP server, and any credit the agent can spend through a key the proxy injects.</p>
+        <p class="one">A sandbox shrinks the blast radius. It does not remove it. List what is left, then decide if you accept it.</p>
       </div></div></div>
     </div>
 
     <div class="q" data-open="false">
-      <h3><button type="button" class="qbtn" id="q2-b" aria-expanded="false" aria-controls="q2-p"><span class="qn">Q2</span><span class="qt">Docker already runs containers. What does a microVM add?</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
+      <h3><button type="button" class="qbtn" id="q2-b" aria-expanded="false" aria-controls="q2-p"><span class="qn">Q2</span><span class="qt">The default policy allows wildcard hosts such as **.github.com and **.amazonaws.com. A prompt-injected agent wants your source code out. Can it get it?</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
       <div class="qpanel" id="q2-p" role="region" aria-labelledby="q2-b"><div class="qinner"><div class="ans">
-        <span class="tag">Isolation</span>
-        <p>A container shares the host’s kernel. A bug in that kernel, or a mounted Docker socket, is a way out. A sandbox is a microVM with its own kernel and its own Docker daemon, which has no path to the daemon on your Mac. The agent can build and run containers without touching yours.</p>
-        <p>The agent even has <code class="i">sudo</code> inside. That is fine, because root in the VM is not root on your Mac.</p>
-        <p class="one">Own kernel and own daemon: a different machine, not a different folder.</p>
+        <span class="tag">Allowed is not safe</span>
+        <p>Yes. Default-deny stops hosts nobody listed. It does not stop the agent abusing a host somebody did list. It can push to a repository the attacker owns, or upload to a storage bucket in any AWS account, and both look like allowed traffic.</p>
+        <p>Narrow the rules to the hosts this task needs, and drop broad wildcards you do not use. Check what a host resolves to with <code class="i">sbx policy check network &lt;host&gt;</code>. Read <code class="i">sbx policy log</code> after a run.</p>
+        <p>Rules decide <em>where</em> the agent may talk. They cannot judge <em>what</em> it sends.</p>
+        <p class="one">Default-deny is a good start. A broad allow list quietly turns it back into trust.</p>
       </div></div></div>
     </div>
 
     <div class="q" data-open="false">
-      <h3><button type="button" class="qbtn" id="q3-b" aria-expanded="false" aria-controls="q3-p"><span class="qn">Q3</span><span class="qt">The agent runs <code class="i">rm -rf *</code> in the project. Compare direct mode and clone mode.</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
+      <h3><button type="button" class="qbtn" id="q3-b" aria-expanded="false" aria-controls="q3-p"><span class="qn">Q3</span><span class="qt">In clone mode the agent works in a private copy. Can it still push to your real remote? What decides it?</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
       <div class="qpanel" id="q3-p" role="region" aria-labelledby="q3-b"><div class="qinner"><div class="ans">
-        <span class="tag">Workspace</span>
-        <p><b>Direct:</b> the sandbox sees your real folder. Writes land on your Mac immediately, so git is your undo.</p>
-        <p><b>Clone:</b> your repo is mounted read-only and the agent works in a private copy. Your files stay untouched. Its commits reach you only when you run <code class="i">git fetch sandbox-&lt;name&gt;</code>. Removing the sandbox deletes the copy, but branches you already fetched stay in your repo.</p>
-        <p>Clone mode does not hide anything. The agent can still read the mounted source, including an untracked <code class="i">.env</code>.</p>
-        <p class="one">Direct protects nothing but speed. Clone protects your files, not your secrets.</p>
+        <span class="tag">Clone mode and the remote</span>
+        <p>Clone mode protects your working tree. It does not change where <code class="i">origin</code> points: inside the copy it is the same server URL as yours. So clone mode itself blocks nothing.</p>
+        <p>Two things decide whether a push succeeds. One is whether the network policy lets the sandbox reach that git host. The other is whether a credential for it is available through the proxy.</p>
+        <p>To stop pushes, keep the git host out of that sandbox’s allow list, or use direct mode with <code class="i">.git</code> mounted read-only. The second also stops the agent committing, so you trade away its ability to save work.</p>
+        <p class="one">Isolating the files and limiting the reach are two separate controls. Having one does not give you the other.</p>
       </div></div></div>
     </div>
 
     <div class="q" data-open="false">
-      <h3><button type="button" class="qbtn" id="q4-b" aria-expanded="false" aria-controls="q4-p"><span class="qn">Q4</span><span class="qt">The agent runs <code class="i">curl https://example.com</code> and gets a 403. Trace what happened.</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
+      <h3><button type="button" class="qbtn" id="q4-b" aria-expanded="false" aria-controls="q4-p"><span class="qn">Q4</span><span class="qt">The agent only ever sees a placeholder token, never the real key. An injected prompt still runs up your API bill. How, and what would you do about it?</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
       <div class="qpanel" id="q4-p" role="region" aria-labelledby="q4-b"><div class="qinner"><div class="ans">
-        <span class="tag">Network proxy</span>
-        <p>The request goes to a proxy running on your Mac, not out of the VM directly. The proxy looks up the host in its rules. Policy is deny by default, so with no matching allow rule it returns a 403 and writes a line you can read with <code class="i">sbx policy log</code>. Nothing leaves your machine. UDP and ICMP are blocked outright.</p>
-        <p>You can ask the same question before running anything: <code class="i">sbx policy check network example.com</code>.</p>
-        <p class="one">The decision happens on your Mac, outside the VM the agent controls.</p>
+        <span class="tag">Use is not the same as read</span>
+        <p>The proxy swaps the placeholder for the real key on any request to the matching host, whatever the request is for. The agent cannot copy the key, but it can spend it, and injected instructions can ask it to.</p>
+        <p>So hide-the-key solves leaking and does nothing for spending. Cover spending at the provider: a scoped key, a spend cap and alerts. Narrow which hosts the sandbox may reach. Set the secret for one sandbox, not globally, so a mistake stays small.</p>
+        <p>Then confirm it. Run something you expect to be blocked and check you get a 403 and a log line.</p>
+        <p class="one">Protecting a secret from being read and protecting it from being used are different jobs.</p>
       </div></div></div>
     </div>
 
     <div class="q" data-open="false">
-      <h3><button type="button" class="qbtn" id="q5-b" aria-expanded="false" aria-controls="q5-p"><span class="qn">Q5</span><span class="qt">Your policy allows github.com and amazonaws.com. Why isn’t “only allowed hosts” enough?</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
+      <h3><button type="button" class="qbtn" id="q5-b" aria-expanded="false" aria-controls="q5-p"><span class="qn">Q5</span><span class="qt">A read-only token makes the issue tracker refuse a delete, even though the sandbox let the call through. Now you add a local MCP server that reads files. What happened to the isolation?</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
       <div class="qpanel" id="q5-p" role="region" aria-labelledby="q5-b"><div class="qinner"><div class="ans">
-        <span class="tag">Limits of policy</span>
-        <p>Policy decides where traffic goes, not what it carries. Anyone can own a gist or a storage bucket on an allowed host, so a steered agent can send your code there. The default rules are broad, with wildcards for GitHub, AWS and Google APIs.</p>
-        <p>Narrow them for a sandbox with a deny rule, keep real secrets out of the folder, and remember that prompt injection needs private data, untrusted input and a way out together. Remove one.</p>
-        <p class="one">A host allow list limits the destination, not the payload.</p>
+        <span class="tag">The door you opened on purpose</span>
+        <p>The gateway runs on your Mac. A remote server with a scoped token is limited by that token, so the refusal in the first half is the token doing its job, not the sandbox.</p>
+        <p>A local server runs on your Mac with your permissions. The agent cannot see your files, but it can ask a tool that can. You moved the boundary instead of keeping it.</p>
+        <p>Prefer remote servers with least-privilege tokens. For a local one, read what each tool can do before you attach it, and treat it as part of your own machine.</p>
+        <p class="one">An MCP tool is a hole in the wall that you drilled. Decide how big it is before you drill it.</p>
       </div></div></div>
     </div>
 
     <div class="q" data-open="false">
-      <h3><button type="button" class="qbtn" id="q6-b" aria-expanded="false" aria-controls="q6-p"><span class="qn">Q6</span><span class="qt">The agent never sees your API key, yet its calls succeed. How, and what can still go wrong?</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
+      <h3><button type="button" class="qbtn" id="q6-b" aria-expanded="false" aria-controls="q6-p"><span class="qn">Q6</span><span class="qt"><code class="i">make test</code> runs a script the agent did not write, and it does something nasty. Compare what it can reach in direct mode and in clone mode.</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
       <div class="qpanel" id="q6-p" role="region" aria-labelledby="q6-b"><div class="qinner"><div class="ans">
-        <span class="tag">Secrets</span>
-        <p>You store the key on your Mac with <code class="i">sbx secret set</code>. Inside the VM there is a placeholder, such as <code class="i">gho_sbxproxymanaged…</code>. When a request leaves for the matching host, the proxy swaps in the real value. The agent can use the key but cannot read or copy it.</p>
-        <p>What remains: a steered agent can still spend it or take any action the key allows, through hosts you permitted. And a secret that sits in the workspace, like <code class="i">.env</code>, is not protected at all. Use dedicated, narrowly scoped, spend-capped keys.</p>
-        <p class="one">Use is not the same as read. Both still need a small key.</p>
+        <span class="tag">When the agent tests the code</span>
+        <p>It runs inside the VM either way, so your Docker daemon, kernel, keys and the rest of your home folder are out of reach.</p>
+        <p><b>Direct:</b> it can change or delete anything in the mounted folder, and the change lands on your Mac straight away. Only committed files are recoverable. <b>Clone:</b> it can only damage the private copy, and you decide what comes back with a fetch.</p>
+        <p>Either way it can reach whatever the network policy allows, and read whatever is mounted.</p>
+        <p class="one">Ask what is mounted and what is reachable. The mode only answers the first half.</p>
       </div></div></div>
     </div>
 
     <div class="q" data-open="false">
-      <h3><button type="button" class="qbtn" id="q7-b" aria-expanded="false" aria-controls="q7-p"><span class="qn">Q7</span><span class="qt">You mount <code class="i">.git</code> read-only in direct mode. What can the agent still do, and who commits?</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
+      <h3><button type="button" class="qbtn" id="q7-b" aria-expanded="false" aria-controls="q7-p"><span class="qn">Q7</span><span class="qt">A sandbox misbehaved, so you removed it. How do you find out what it tried to reach? What does that say about where the log lives?</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
       <div class="qpanel" id="q7-p" role="region" aria-labelledby="q7-b"><div class="qinner"><div class="ans">
-        <span class="tag">Protecting the repo</span>
-        <p>The agent can edit files, run tests and read history. It cannot commit, switch branches or change hooks and config. Its edits are already on your Mac because the folder is shared, so you review <code class="i">git diff</code> and commit yourself.</p>
-        <p>Pushing is a separate gate. It depends on whether the sandbox has a credential and the network allows the host, not on mounts. If you want the agent to commit, use clone mode instead.</p>
-        <p class="one">Mounts protect your disk. Credentials and network rules protect your server.</p>
+        <span class="tag">Evidence after the fact</span>
+        <p><code class="i">sbx policy log</code> keeps the record on your side, and the entries stay after <code class="i">sbx rm</code>. There is no command to clear them one by one.</p>
+        <p>That is by design: the log lives outside the VM, so an agent with root inside cannot edit its own trail. It shows which hosts were attempted and whether each was allowed or blocked, not what was sent.</p>
+        <p>Use it to answer a specific question, such as whether anything unexpected was allowed, and tighten the rule that let it through.</p>
+        <p class="one">A record the agent cannot touch is worth more than one it promises to keep.</p>
       </div></div></div>
     </div>
 
     <div class="q" data-open="false">
-      <h3><button type="button" class="qbtn" id="q8-b" aria-expanded="false" aria-controls="q8-p"><span class="qn">Q8</span><span class="qt">Why is MCP “the door around the wall”, and what changes with a shared skills store?</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
+      <h3><button type="button" class="qbtn" id="q8-b" aria-expanded="false" aria-controls="q8-p"><span class="qn">Q8</span><span class="qt">You need an agent that installs packages and opens pull requests, on private code. Describe the sandbox you would give it, and how you would test that it holds.</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
       <div class="qpanel" id="q8-p" role="region" aria-labelledby="q8-b"><div class="qinner"><div class="ans">
-        <span class="tag">MCP and skills</span>
-        <p>MCP servers register on your Mac and the agent reaches them through one gateway. Tokens stay on the host and every call passes one point. But the server acts with the account’s permissions, and a local server runs on your Mac with your permissions. The wall does not apply to what happens on the other side of that door. Scope tokens to read-only, and fix the tool set with <code class="i">--static-mcp</code>.</p>
-        <p>Skills live in a shared store, linked into sandboxes read-only by default. With <code class="i">--skills=readwrite</code>, one sandbox can edit a skill that others then load, so they share one trust boundary.</p>
-        <p class="one">Whatever you attach to the sandbox becomes part of its blast radius.</p>
+        <span class="tag">Design the policy</span>
+        <p>Start from deny and allow only what the task needs: the package index, the one git host, and the model provider. Do not inherit wildcards you cannot explain. Put the rules on that sandbox, not globally.</p>
+        <p>Use clone mode so the real tree is untouched, and review what it did with <code class="i">git fetch</code> before you merge. Give it a scoped token, set only for this sandbox.</p>
+        <p>Test it before you trust it. Make a request that should be blocked and check for the 403 and the log line. Then check that a request that should work does.</p>
+        <p class="one">There is no right answer here. There is a defensible one, and you can explain every line of it.</p>
       </div></div></div>
     </div>
 
