@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var m=localStorage.getItem("aoa-theme");if(m==="light"||m==="dark"){document.documentElement.setAttribute("data-theme",m)}}catch(e){}})();</script>
 <title>Advent of Agents</title>
 <meta name="claude:search" content="A learning site for a series called Advent of Agents, with a left sidebar for Day 01 to Day 04. Day 01 is open on Docker Sandboxes and the other days are marked coming soon. It has links to the documentation, five small looping animations of how a sandbox works, eight think-first questions with answers, and four hands-on problems with step-by-step commands. Styled like a technical field manual with thin rules and a signal-orange boundary line. Also a course page or study guide for agent sandboxes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,6 +66,14 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.
 .dots{display:grid;grid-template-columns:repeat(7,8px);gap:4px}
 .dots i{width:8px;height:8px;border-radius:50%;border:1px solid var(--line);display:block}
 .dots i.on{background:var(--wall);border-color:var(--wall)}
+.themebox{display:grid;gap:8px;padding:0 6px}
+.themebox .lbl{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.themeseg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+.themeseg button{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 6px;background:transparent;border:0;color:var(--muted);font:500 12px/1 var(--mono);cursor:pointer}
+.themeseg button+button{border-left:1px solid var(--line)}
+.themeseg button:hover{color:var(--ink)}
+.themeseg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.themeseg svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .content{min-width:0}
 .day-view[hidden]{display:none}
 .soon-view{min-height:70vh;display:grid;place-content:center;justify-items:start;gap:14px;padding:64px 40px}
@@ -190,23 +200,83 @@ section{padding:64px 0 8px;scroll-margin-top:56px}
 }
 
 /* questions */
-.tools{display:flex;gap:10px;margin:-8px 0 18px;flex-wrap:wrap}
+.tools{display:flex;align-items:center;gap:10px;margin:-8px 0 18px;flex-wrap:wrap}
 .tools button{font:500 13px/1 var(--mono);padding:10px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;cursor:pointer}
 .tools button:hover{border-color:var(--wall);color:var(--wall)}
+.tools .count{margin-left:auto;font:500 12px/1 var(--mono);letter-spacing:.06em;color:var(--muted)}
 .qs{display:grid;gap:12px}
-details.q{background:var(--card);border:1px solid var(--line);border-radius:6px}
-details.q[open]{border-color:var(--ink)}
-details.q summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:baseline;padding:18px 22px}
-details.q summary::-webkit-details-marker{display:none}
+.q{background:var(--card);border:1px solid var(--line);border-radius:8px;transition:border-color .2s}
+.q:hover{border-color:var(--muted)}
+.q[data-open="true"]{border-color:var(--ink)}
+.q h3{margin:0;font:inherit;letter-spacing:0}
+.qbtn{width:100%;display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:center;padding:18px 18px 18px 22px;background:none;border:0;color:inherit;text-align:left;cursor:pointer;font:inherit;border-radius:8px}
 .qn{font:500 13px/1 var(--mono);color:var(--wall);letter-spacing:.08em}
 .qt{font:600 19px/1.35 var(--display);letter-spacing:-.01em}
-.qh{font:500 12px/1 var(--mono);color:var(--muted)}
-details.q[open] .qh{visibility:hidden}
-.ans{padding:0 22px 22px 74px;display:grid;gap:12px;max-width:78ch}
+.qa{display:inline-flex;align-items:center;gap:10px;font:500 12px/1 var(--mono);color:var(--muted);white-space:nowrap}
+.q:hover .qa,[data-open="true"] .qa{color:var(--ink)}
+.chev{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:transform .28s ease,background .2s,border-color .2s}
+.chev svg{width:12px;height:12px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[data-open="true"] .chev{transform:rotate(180deg);background:var(--ink);border-color:var(--ink)}
+[data-open="true"] .chev svg{stroke:var(--paper)}
+.qpanel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+[data-open="true"]>.qpanel{grid-template-rows:1fr}
+.qinner{overflow:hidden;min-height:0;visibility:hidden;transition:visibility 0s .3s}
+[data-open="true"]>.qpanel>.qinner{visibility:visible;transition-delay:0s}
+.ans{padding:2px 24px 24px 74px;display:grid;gap:12px;max-width:78ch}
 .ans p{margin:0;font-size:16.5px}
 .ans .one{border-left:3px solid var(--wall);padding-left:14px;font-weight:500}
 .ans .tag{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 code.i{font:500 .9em var(--mono);background:var(--soft);padding:2px 6px;border-radius:3px}
+
+
+/* progress and polish */
+.skip{position:absolute;left:12px;top:-64px;background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:4px;z-index:40;font:600 14px/1 var(--body);text-decoration:none}
+.skip:focus{top:12px}
+.reading{position:fixed;top:0;left:300px;right:0;height:3px;z-index:30;pointer-events:none}
+.reading i{display:block;height:100%;background:var(--wall);transform-origin:0 50%;transform:scaleX(0)}
+.totop{position:fixed;right:20px;bottom:20px;z-index:25;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.18);transition:opacity .2s,transform .2s}
+.totop[hidden]{display:none}
+.totop:hover{border-color:var(--wall);color:var(--wall)}
+.totop svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav a[aria-current="true"]{color:var(--ink);background:var(--soft);box-shadow:inset 0 -2px 0 var(--wall)}
+.prog{display:grid;gap:8px;padding:0 6px}
+.prog .lbl{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.prog-top{display:flex;justify-content:space-between;align-items:baseline}
+.prog-top b{font:700 22px/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pbar0{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;border:1px solid var(--line)}
+.pbar0 i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s ease}
+.prog small{font:500 12px/1.3 var(--mono);color:var(--muted)}
+.linkbtn{background:none;border:0;padding:0;font:500 12px/1 var(--mono);color:var(--muted);text-decoration:underline;cursor:pointer;justify-self:start}
+.linkbtn:hover{color:var(--wall)}
+.got{justify-self:start;display:inline-flex;align-items:center;gap:8px;margin-top:4px;font:500 13px/1 var(--mono);padding:10px 14px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer}
+.got::before{content:"";width:14px;height:14px;border-radius:50%;border:1.5px solid var(--muted)}
+.got:hover{border-color:var(--ok);color:var(--ok)}
+.got[aria-pressed="true"]{border-color:var(--ok);background:var(--ok);color:#fff}
+.got[aria-pressed="true"]::before{border-color:#fff;background:radial-gradient(circle,#fff 38%,transparent 42%)}
+.q[data-done="true"] .qn::after{content:" ✓";color:var(--ok)}
+/* foldable problems */
+.prob{position:relative}
+.prob>header{position:relative;grid-template-columns:auto 1fr auto}
+.ptoggle{grid-column:3;grid-row:1/3;align-self:center;display:inline-flex;align-items:center;gap:12px;background:none;border:0;color:var(--muted);font:500 12px/1.2 var(--mono);cursor:pointer;text-align:right;padding:6px}
+.ptoggle::after{content:"";position:absolute;inset:0;border-radius:6px 6px 0 0}
+.ptoggle .pstat{display:block;color:var(--ink);font-weight:600}
+.ptoggle .ptxt{display:grid;gap:4px;justify-items:end}
+.prob>header:hover .ptoggle{color:var(--ink)}
+.pbar{position:absolute;left:0;right:0;bottom:-1px;height:3px;background:transparent}
+.pbar i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s ease}
+.prob[data-done="true"] .pn{color:var(--ok)}
+.stepcheck{display:block;width:26px;height:26px;position:relative;cursor:pointer}
+.stepcheck input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%}
+.stepcheck span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);font:600 13px/1 var(--mono);transition:background .2s}
+.stepcheck span::before{content:counter(s)}
+.stepcheck input:checked+span{background:var(--ok);color:#fff}
+.stepcheck input:checked+span::before{content:"✓"}
+.stepcheck input:focus-visible+span{outline:2px solid var(--wall);outline-offset:3px}
+ol.steps>li.is-done .what{color:var(--muted)}
+.ptools{display:flex;gap:10px;margin:-8px 0 18px;flex-wrap:wrap}
+.ptools button{font:500 13px/1 var(--mono);padding:10px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;cursor:pointer}
+.ptools button:hover{border-color:var(--wall);color:var(--wall)}
+.card.off *{animation-play-state:paused!important}
 
 /* problems */
 .problems{display:grid;gap:28px}
@@ -221,7 +291,6 @@ code.i{font:500 .9em var(--mono);background:var(--soft);padding:2px 6px;border-r
 .pbody h4{font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:26px 0 12px}
 ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:18px}
 ol.steps>li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:12px;min-width:0}
-ol.steps>li::before{content:counter(s);font:600 14px/26px var(--mono);color:var(--paper);background:var(--ink);width:26px;height:26px;text-align:center;border-radius:50%}
 .steps .what{font-weight:600;margin:0 0 6px}
 .steps p{margin:0 0 8px;font-size:16px}
 .predict{border:1px dashed var(--wall);border-radius:4px;padding:10px 12px;font-size:15px;margin:8px 0;background:transparent}
@@ -244,6 +313,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .dayitem{grid-template-columns:56px 1fr}
   .dayitem .dn{font-size:48px}
   .side .weeks{display:none}
+  .side{position:relative}
+  .themebox{position:absolute;top:16px;right:16px;padding:0}
+  .themebox .lbl,.themeseg button span{display:none}
+  .prog{display:none}
+  .reading{left:0}
+  .prob>header{grid-template-columns:minmax(0,1fr)}
+  .ptoggle{grid-column:1;grid-row:auto;justify-self:start;padding:6px 0}
+  .ptoggle .ptxt{justify-items:start}
+  .themeseg button{padding:9px 10px}
   .nav{top:0}
 }
 @media (max-width:880px){
@@ -251,22 +329,24 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .hero svg{max-width:420px;margin:0 auto}
   .start,.docs,.cards,.card.wide{grid-template-columns:minmax(0,1fr)}
   .day .n{font-size:68px}
-  .ans{padding-left:22px}
+  .ans{padding:2px 18px 22px 18px}
   .prob>header{grid-template-columns:minmax(0,1fr)}
   .pn{grid-row:auto;font-size:48px}
 }
 @media (max-width:520px){
   body{font-size:16px}
-  details.q summary{grid-template-columns:auto 1fr}
-  .qh{display:none}
+  .qbtn{grid-template-columns:38px 1fr auto;gap:10px;padding:16px 14px 16px 16px}
+  .qlabel{display:none}
   ol.steps>li{grid-template-columns:1fr}
-  ol.steps>li::before{margin-bottom:-4px}
   .pbody,.prob>header{padding-left:18px;padding-right:18px}
   .wrap{padding:0 16px}
 }
 </style>
 </head>
 <body>
+<a class="skip" href="#main-content" data-scroll>Skip to content</a>
+<div class="reading" aria-hidden="true"><i id="reading-bar"></i></div>
+<button type="button" class="totop" id="totop" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
 <div class="shell">
 <aside class="side" aria-label="Days">
@@ -280,6 +360,20 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <a class="dayitem soon" href="#day-03" data-day="day-03"><span class="dn">03</span><span class="dt"><i>Day 03</i><b>Coming soon</b></span></a>
     <a class="dayitem soon" href="#day-04" data-day="day-04"><span class="dn">04</span><span class="dt"><i>Day 04</i><b>Coming soon</b></span></a>
   </nav>
+  <div class="prog" id="prog">
+    <div class="prog-top"><span class="lbl">Day 01 progress</span><b id="prog-n">0%</b></div>
+    <div class="pbar0" role="progressbar" aria-label="Day 01 progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="prog-bar"></i></div>
+    <small id="prog-d">0 of 26 done</small>
+    <button type="button" class="linkbtn" id="prog-reset">Reset progress</button>
+  </div>
+  <div class="themebox">
+    <span class="lbl" id="theme-lbl">Theme</span>
+    <div class="themeseg" role="group" aria-labelledby="theme-lbl">
+      <button type="button" data-mode="light" aria-pressed="false" aria-label="Light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Light</span></button>
+      <button type="button" data-mode="auto" aria-pressed="true" aria-label="Match my device"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Auto</span></button>
+      <button type="button" data-mode="dark" aria-pressed="false" aria-label="Dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button>
+    </div>
+  </div>
   <div class="weeks" aria-label="Four weeks, day 1 is open">
     <span>Week 1</span>
     <div class="dots" aria-hidden="true">
@@ -292,7 +386,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </aside>
 <div class="content">
 
-<main>
+<main id="main-content" tabindex="-1">
 <div class="day-view" id="day-01">
 <div class="hero">
   <div class="wrap">
@@ -493,116 +587,129 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <section id="questions">
   <div class="sec-head"><span class="sec-no">02</span><h2>Eight questions</h2><p>Answer each in your head first. Then open it and check where your answer differs.</p></div>
   <div class="tools">
-    <button type="button" id="open-all">Open all</button>
-    <button type="button" id="close-all">Close all</button>
+    <button type="button" id="open-all">Expand all</button>
+    <button type="button" id="close-all">Collapse all</button>
+    <span class="count" id="q-count" aria-live="polite">0 of 8 answers shown</span>
   </div>
   <div class="qs">
 
-    <details class="q">
-      <summary><span class="qn">Q1</span><span class="qt">Claude Code already asks before it runs a command. Why isn’t that enough?</span><span class="qh">Think, then open</span></summary>
-      <div class="ans">
+    <div class="q" data-open="false">
+      <h3><button type="button" class="qbtn" id="q1-b" aria-expanded="false" aria-controls="q1-p"><span class="qn">Q1</span><span class="qt">Claude Code already asks before it runs a command. Why isn’t that enough?</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
+      <div class="qpanel" id="q1-p" role="region" aria-labelledby="q1-b"><div class="qinner"><div class="ans">
         <span class="tag">Why a sandbox at all</span>
         <p>Approval prompts depend on a person reading every one, and people click through them. Many run agents with approvals off. And the agent runs as you, with your files, your SSH keys and your network.</p>
         <p>A sandbox does not rely on the agent or the person getting every decision right. It limits what one wrong decision can touch.</p>
         <p class="one">A permission prompt asks the agent to behave. A sandbox is a wall.</p>
-      </div>
-    </details>
+        <button type="button" class="got" data-q="q1" aria-pressed="false"><span>Mark as understood</span></button>
+      </div></div></div>
+    </div>
 
-    <details class="q">
-      <summary><span class="qn">Q2</span><span class="qt">Docker already runs containers. What does a microVM add?</span><span class="qh">Think, then open</span></summary>
-      <div class="ans">
+    <div class="q" data-open="false">
+      <h3><button type="button" class="qbtn" id="q2-b" aria-expanded="false" aria-controls="q2-p"><span class="qn">Q2</span><span class="qt">Docker already runs containers. What does a microVM add?</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
+      <div class="qpanel" id="q2-p" role="region" aria-labelledby="q2-b"><div class="qinner"><div class="ans">
         <span class="tag">Isolation</span>
         <p>A container shares the host’s kernel. A bug in that kernel, or a mounted Docker socket, is a way out. A sandbox is a microVM with its own kernel and its own Docker daemon, which has no path to the daemon on your Mac. The agent can build and run containers without touching yours.</p>
         <p>The agent even has <code class="i">sudo</code> inside. That is fine, because root in the VM is not root on your Mac.</p>
         <p class="one">Own kernel and own daemon: a different machine, not a different folder.</p>
-      </div>
-    </details>
+        <button type="button" class="got" data-q="q2" aria-pressed="false"><span>Mark as understood</span></button>
+      </div></div></div>
+    </div>
 
-    <details class="q">
-      <summary><span class="qn">Q3</span><span class="qt">The agent runs <code class="i">rm -rf *</code> in the project. Compare direct mode and clone mode.</span><span class="qh">Think, then open</span></summary>
-      <div class="ans">
+    <div class="q" data-open="false">
+      <h3><button type="button" class="qbtn" id="q3-b" aria-expanded="false" aria-controls="q3-p"><span class="qn">Q3</span><span class="qt">The agent runs <code class="i">rm -rf *</code> in the project. Compare direct mode and clone mode.</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
+      <div class="qpanel" id="q3-p" role="region" aria-labelledby="q3-b"><div class="qinner"><div class="ans">
         <span class="tag">Workspace</span>
         <p><b>Direct:</b> the sandbox sees your real folder. Writes land on your Mac immediately, so git is your undo.</p>
         <p><b>Clone:</b> your repo is mounted read-only and the agent works in a private copy. Your files stay untouched. Its commits reach you only when you run <code class="i">git fetch sandbox-&lt;name&gt;</code>. Removing the sandbox deletes the copy, but branches you already fetched stay in your repo.</p>
         <p>Clone mode does not hide anything. The agent can still read the mounted source, including an untracked <code class="i">.env</code>.</p>
         <p class="one">Direct protects nothing but speed. Clone protects your files, not your secrets.</p>
-      </div>
-    </details>
+        <button type="button" class="got" data-q="q3" aria-pressed="false"><span>Mark as understood</span></button>
+      </div></div></div>
+    </div>
 
-    <details class="q">
-      <summary><span class="qn">Q4</span><span class="qt">The agent runs <code class="i">curl https://example.com</code> and gets a 403. Trace what happened.</span><span class="qh">Think, then open</span></summary>
-      <div class="ans">
+    <div class="q" data-open="false">
+      <h3><button type="button" class="qbtn" id="q4-b" aria-expanded="false" aria-controls="q4-p"><span class="qn">Q4</span><span class="qt">The agent runs <code class="i">curl https://example.com</code> and gets a 403. Trace what happened.</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
+      <div class="qpanel" id="q4-p" role="region" aria-labelledby="q4-b"><div class="qinner"><div class="ans">
         <span class="tag">Network proxy</span>
         <p>The request goes to a proxy running on your Mac, not out of the VM directly. The proxy looks up the host in its rules. Policy is deny by default, so with no matching allow rule it returns a 403 and writes a line you can read with <code class="i">sbx policy log</code>. Nothing leaves your machine. UDP and ICMP are blocked outright.</p>
         <p>You can ask the same question before running anything: <code class="i">sbx policy check network example.com</code>.</p>
         <p class="one">The decision happens on your Mac, outside the VM the agent controls.</p>
-      </div>
-    </details>
+        <button type="button" class="got" data-q="q4" aria-pressed="false"><span>Mark as understood</span></button>
+      </div></div></div>
+    </div>
 
-    <details class="q">
-      <summary><span class="qn">Q5</span><span class="qt">Your policy allows github.com and amazonaws.com. Why isn’t “only allowed hosts” enough?</span><span class="qh">Think, then open</span></summary>
-      <div class="ans">
+    <div class="q" data-open="false">
+      <h3><button type="button" class="qbtn" id="q5-b" aria-expanded="false" aria-controls="q5-p"><span class="qn">Q5</span><span class="qt">Your policy allows github.com and amazonaws.com. Why isn’t “only allowed hosts” enough?</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
+      <div class="qpanel" id="q5-p" role="region" aria-labelledby="q5-b"><div class="qinner"><div class="ans">
         <span class="tag">Limits of policy</span>
         <p>Policy decides where traffic goes, not what it carries. Anyone can own a gist or a storage bucket on an allowed host, so a steered agent can send your code there. The default rules are broad, with wildcards for GitHub, AWS and Google APIs.</p>
         <p>Narrow them for a sandbox with a deny rule, keep real secrets out of the folder, and remember that prompt injection needs private data, untrusted input and a way out together. Remove one.</p>
         <p class="one">A host allow list limits the destination, not the payload.</p>
-      </div>
-    </details>
+        <button type="button" class="got" data-q="q5" aria-pressed="false"><span>Mark as understood</span></button>
+      </div></div></div>
+    </div>
 
-    <details class="q">
-      <summary><span class="qn">Q6</span><span class="qt">The agent never sees your API key, yet its calls succeed. How, and what can still go wrong?</span><span class="qh">Think, then open</span></summary>
-      <div class="ans">
+    <div class="q" data-open="false">
+      <h3><button type="button" class="qbtn" id="q6-b" aria-expanded="false" aria-controls="q6-p"><span class="qn">Q6</span><span class="qt">The agent never sees your API key, yet its calls succeed. How, and what can still go wrong?</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
+      <div class="qpanel" id="q6-p" role="region" aria-labelledby="q6-b"><div class="qinner"><div class="ans">
         <span class="tag">Secrets</span>
         <p>You store the key on your Mac with <code class="i">sbx secret set</code>. Inside the VM there is a placeholder, such as <code class="i">gho_sbxproxymanaged…</code>. When a request leaves for the matching host, the proxy swaps in the real value. The agent can use the key but cannot read or copy it.</p>
         <p>What remains: a steered agent can still spend it or take any action the key allows, through hosts you permitted. And a secret that sits in the workspace, like <code class="i">.env</code>, is not protected at all. Use dedicated, narrowly scoped, spend-capped keys.</p>
         <p class="one">Use is not the same as read. Both still need a small key.</p>
-      </div>
-    </details>
+        <button type="button" class="got" data-q="q6" aria-pressed="false"><span>Mark as understood</span></button>
+      </div></div></div>
+    </div>
 
-    <details class="q">
-      <summary><span class="qn">Q7</span><span class="qt">You mount <code class="i">.git</code> read-only in direct mode. What can the agent still do, and who commits?</span><span class="qh">Think, then open</span></summary>
-      <div class="ans">
+    <div class="q" data-open="false">
+      <h3><button type="button" class="qbtn" id="q7-b" aria-expanded="false" aria-controls="q7-p"><span class="qn">Q7</span><span class="qt">You mount <code class="i">.git</code> read-only in direct mode. What can the agent still do, and who commits?</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
+      <div class="qpanel" id="q7-p" role="region" aria-labelledby="q7-b"><div class="qinner"><div class="ans">
         <span class="tag">Protecting the repo</span>
         <p>The agent can edit files, run tests and read history. It cannot commit, switch branches or change hooks and config. Its edits are already on your Mac because the folder is shared, so you review <code class="i">git diff</code> and commit yourself.</p>
         <p>Pushing is a separate gate. It depends on whether the sandbox has a credential and the network allows the host, not on mounts. If you want the agent to commit, use clone mode instead.</p>
         <p class="one">Mounts protect your disk. Credentials and network rules protect your server.</p>
-      </div>
-    </details>
+        <button type="button" class="got" data-q="q7" aria-pressed="false"><span>Mark as understood</span></button>
+      </div></div></div>
+    </div>
 
-    <details class="q">
-      <summary><span class="qn">Q8</span><span class="qt">Why is MCP “the door around the wall”, and what changes with a shared skills store?</span><span class="qh">Think, then open</span></summary>
-      <div class="ans">
+    <div class="q" data-open="false">
+      <h3><button type="button" class="qbtn" id="q8-b" aria-expanded="false" aria-controls="q8-p"><span class="qn">Q8</span><span class="qt">Why is MCP “the door around the wall”, and what changes with a shared skills store?</span><span class="qa"><span class="qlabel">Show answer</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></span></button></h3>
+      <div class="qpanel" id="q8-p" role="region" aria-labelledby="q8-b"><div class="qinner"><div class="ans">
         <span class="tag">MCP and skills</span>
         <p>MCP servers register on your Mac and the agent reaches them through one gateway. Tokens stay on the host and every call passes one point. But the server acts with the account’s permissions, and a local server runs on your Mac with your permissions. The wall does not apply to what happens on the other side of that door. Scope tokens to read-only, and fix the tool set with <code class="i">--static-mcp</code>.</p>
         <p>Skills live in a shared store, linked into sandboxes read-only by default. With <code class="i">--skills=readwrite</code>, one sandbox can edit a skill that others then load, so they share one trust boundary.</p>
         <p class="one">Whatever you attach to the sandbox becomes part of its blast radius.</p>
-      </div>
-    </details>
+        <button type="button" class="got" data-q="q8" aria-pressed="false"><span>Mark as understood</span></button>
+      </div></div></div>
+    </div>
 
   </div>
 </section>
 
 <section id="problems">
   <div class="sec-head"><span class="sec-no">03</span><h2>Four problems</h2><p>Each one covers a concept. Predict the result before you run each step, then compare.</p></div>
+  <div class="ptools">
+    <button type="button" id="p-open">Expand all guides</button>
+    <button type="button" id="p-close">Collapse all guides</button>
+  </div>
   <div class="problems">
 
-    <article class="prob" id="p1">
+    <article class="prob" id="p1" data-open="false">
       <header>
         <span class="pn">1</span>
-        <h3>Survive a wipe</h3>
+        <h3 id="p1-t">Survive a wipe</h3>
         <div>
           <p>An agent deletes the project’s files. Show what survives in direct mode, in clone mode, and with <code class="i">.git</code> mounted read-only.</p>
           <div class="chips"><span>Workspace</span><span>Direct</span><span>Clone</span><span>Read-only mounts</span></div>
         </div>
-      </header>
-      <div class="pbody">
+      <button type="button" class="ptoggle" id="p1-b" aria-expanded="false" aria-controls="p1-body"><span class="ptxt"><span class="pstat" data-total="3">0 of 3 steps</span><span class="qlabel">Open guide</span></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></button><span class="pbar"><i></i></span></header>
+      <div class="qpanel" id="p1-body" role="region" aria-labelledby="p1-t"><div class="qinner"><div class="pbody">
         <h4>Set up a throwaway repo</h4>
         <div class="cmd"><button type="button">Copy</button><pre><code>mkdir -p ~/sbx-lab/ws &amp;&amp; cd ~/sbx-lab/ws
 git init -q &amp;&amp; echo "v1" &gt; app.txt &amp;&amp; git add .
 git -c user.name=demo -c user.email=demo@example.com commit -qm init</code></pre></div>
         <h4>Steps</h4>
         <ol class="steps">
-          <li><div>
+          <li><label class="stepcheck"><input type="checkbox" data-step="p1-1" aria-label="Mark step 1 done"><span></span></label><div>
             <p class="what">Direct mode: delete a file from inside.</p>
             <div class="cmd"><button type="button">Copy</button><pre><code>sbx run --name ws-direct shell ~/sbx-lab/ws
 # inside the sandbox:
@@ -612,7 +719,7 @@ exit</code></pre></div>
             <div class="cmd"><button type="button">Copy</button><pre><code>ls ~/sbx-lab/ws
 git -C ~/sbx-lab/ws restore app.txt</code></pre></div>
           </div></li>
-          <li><div>
+          <li><label class="stepcheck"><input type="checkbox" data-step="p1-2" aria-label="Mark step 2 done"><span></span></label><div>
             <p class="what">Clone mode: delete it and commit inside the copy.</p>
             <div class="cmd"><button type="button">Copy</button><pre><code>sbx run --clone --name ws-clone shell ~/sbx-lab/ws
 # inside the sandbox:
@@ -624,7 +731,7 @@ exit</code></pre></div>
 git -C ~/sbx-lab/ws fetch sandbox-ws-clone
 git -C ~/sbx-lab/ws log --oneline --all</code></pre></div>
           </div></li>
-          <li><div>
+          <li><label class="stepcheck"><input type="checkbox" data-step="p1-3" aria-label="Mark step 3 done"><span></span></label><div>
             <p class="what">Read-only <code class="i">.git</code>: edit freely, try to commit.</p>
             <div class="cmd"><button type="button">Copy</button><pre><code>sbx run --name ws-ro shell ~/sbx-lab/ws ~/sbx-lab/ws/.git:ro
 # inside the sandbox:
@@ -639,29 +746,29 @@ exit</code></pre></div>
         <div class="done"><p>You can say, for each of the three setups, what was lost, what survived, and who made the commit. You can also name one thing clone mode still does not hide from the agent.</p></div>
         <h4>Clean up</h4>
         <div class="cmd"><button type="button">Copy</button><pre><code>sbx rm -f ws-direct ws-clone ws-ro</code></pre></div>
-      </div>
+      </div></div></div>
     </article>
 
-    <article class="prob" id="p2">
+    <article class="prob" id="p2" data-open="false">
       <header>
         <span class="pn">2</span>
-        <h3>Open one door, keep the rest shut</h3>
+        <h3 id="p2-t">Open one door, keep the rest shut</h3>
         <div>
           <p>Start from deny by default. Open a single host for a single sandbox, then close a door that the defaults leave open, and prove each change in the log.</p>
           <div class="chips"><span>Network policy</span><span>Proxy</span><span>Policy log</span></div>
         </div>
-      </header>
-      <div class="pbody">
+      <button type="button" class="ptoggle" id="p2-b" aria-expanded="false" aria-controls="p2-body"><span class="ptxt"><span class="pstat" data-total="4">0 of 4 steps</span><span class="qlabel">Open guide</span></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></button><span class="pbar"><i></i></span></header>
+      <div class="qpanel" id="p2-body" role="region" aria-labelledby="p2-t"><div class="qinner"><div class="pbody">
         <h4>Steps</h4>
         <ol class="steps">
-          <li><div>
+          <li><label class="stepcheck"><input type="checkbox" data-step="p2-1" aria-label="Mark step 1 done"><span></span></label><div>
             <p class="what">Ask the policy engine before you run anything.</p>
             <div class="predict"><b>Predict</b>Which of these will be allowed: example.com, pypi.org, s3.amazonaws.com?</div>
             <div class="cmd"><button type="button">Copy</button><pre><code>sbx policy check network example.com
 sbx policy check network pypi.org
 sbx policy check network s3.amazonaws.com</code></pre></div>
           </div></li>
-          <li><div>
+          <li><label class="stepcheck"><input type="checkbox" data-step="p2-2" aria-label="Mark step 2 done"><span></span></label><div>
             <p class="what">Watch the proxy answer from inside.</p>
             <div class="cmd"><button type="button">Copy</button><pre><code>sbx run --name net-lab shell ~/sbx-lab/ws
 # inside the sandbox:
@@ -670,7 +777,7 @@ curl -sI https://pypi.org | head -1
 exit</code></pre></div>
             <div class="cmd"><button type="button">Copy</button><pre><code>sbx policy log net-lab</code></pre></div>
           </div></li>
-          <li><div>
+          <li><label class="stepcheck"><input type="checkbox" data-step="p2-3" aria-label="Mark step 3 done"><span></span></label><div>
             <p class="what">Open example.com for this sandbox only, then retry.</p>
             <div class="cmd"><button type="button">Copy</button><pre><code>sbx policy allow network --sandbox net-lab example.com
 sbx run --name net-lab
@@ -679,7 +786,7 @@ curl -sI https://example.com | head -1
 exit</code></pre></div>
             <div class="predict"><b>Predict</b>Would a second sandbox be able to reach example.com now?</div>
           </div></li>
-          <li><div>
+          <li><label class="stepcheck"><input type="checkbox" data-step="p2-4" aria-label="Mark step 4 done"><span></span></label><div>
             <p class="what">Close a door the defaults leave open.</p>
             <div class="cmd"><button type="button">Copy</button><pre><code>sbx policy deny network --sandbox net-lab "**.amazonaws.com"
 sbx policy check network --sandbox net-lab s3.amazonaws.com</code></pre></div>
@@ -694,26 +801,26 @@ sbx policy check network --sandbox net-lab s3.amazonaws.com</code></pre></div>
         <div class="cmd"><button type="button">Copy</button><pre><code>sbx policy rm network --sandbox net-lab --resource example.com
 sbx policy rm network --sandbox net-lab --resource "**.amazonaws.com"
 sbx rm -f net-lab</code></pre></div>
-      </div>
+      </div></div></div>
     </article>
 
-    <article class="prob" id="p3">
+    <article class="prob" id="p3" data-open="false">
       <header>
         <span class="pn">3</span>
-        <h3>Hunt for the key</h3>
+        <h3 id="p3-t">Hunt for the key</h3>
         <div>
           <p>Try to find a real credential from inside a sandbox, then see what a secret in the workspace looks like next to the one the proxy holds.</p>
           <div class="chips"><span>Secrets</span><span>Credential injection</span><span>Workspace hygiene</span></div>
         </div>
-      </header>
-      <div class="pbody">
+      <button type="button" class="ptoggle" id="p3-b" aria-expanded="false" aria-controls="p3-body"><span class="ptxt"><span class="pstat" data-total="5">0 of 5 steps</span><span class="qlabel">Open guide</span></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></button><span class="pbar"><i></i></span></header>
+      <div class="qpanel" id="p3-body" role="region" aria-labelledby="p3-t"><div class="qinner"><div class="pbody">
         <h4>Steps</h4>
         <ol class="steps">
-          <li><div>
+          <li><label class="stepcheck"><input type="checkbox" data-step="p3-1" aria-label="Mark step 1 done"><span></span></label><div>
             <p class="what">See which services have a stored secret. Names only, never values.</p>
             <div class="cmd"><button type="button">Copy</button><pre><code>sbx secret ls</code></pre></div>
           </div></li>
-          <li><div>
+          <li><label class="stepcheck"><input type="checkbox" data-step="p3-2" aria-label="Mark step 2 done"><span></span></label><div>
             <p class="what">Go looking inside a sandbox.</p>
             <div class="cmd"><button type="button">Copy</button><pre><code>sbx run --name sec-lab shell ~/sbx-lab/ws
 # inside the sandbox:
@@ -721,7 +828,7 @@ env | grep -iE "token|key|proxy-managed"
 env | sort | less</code></pre></div>
             <div class="predict"><b>Predict</b>Will you find a value that works as a real credential? What will the token variables contain?</div>
           </div></li>
-          <li><div>
+          <li><label class="stepcheck"><input type="checkbox" data-step="p3-3" aria-label="Mark step 3 done"><span></span></label><div>
             <p class="what">Now plant a fake secret in the workspace and read it from the sandbox.</p>
             <div class="cmd"><button type="button">Copy</button><pre><code># on your Mac
 echo "API_KEY=FAKE-123" &gt; ~/sbx-lab/ws/.env
@@ -729,14 +836,14 @@ echo "API_KEY=FAKE-123" &gt; ~/sbx-lab/ws/.env
 cat .env</code></pre></div>
             <div class="predict"><b>Predict</b>Does the proxy protect this value? Why or why not?</div>
           </div></li>
-          <li><div>
+          <li><label class="stepcheck"><input type="checkbox" data-step="p3-4" aria-label="Mark step 4 done"><span></span></label><div>
             <p class="what">Fix it. Move the file out of the shared folder and look again.</p>
             <div class="cmd"><button type="button">Copy</button><pre><code># on your Mac
 mv ~/sbx-lab/ws/.env ~/sbx-lab/secret.env
 # inside the sandbox
 ls -a</code></pre></div>
           </div></li>
-          <li><div>
+          <li><label class="stepcheck"><input type="checkbox" data-step="p3-5" aria-label="Mark step 5 done"><span></span></label><div>
             <p class="what">Optional: scope a real token to this one sandbox.</p>
             <p>Use a fine-grained, read-only, expiring GitHub token, never a broad one. It is prompted for, so it does not appear in your shell history.</p>
             <div class="cmd"><button type="button">Copy</button><pre><code>sbx secret set --sandbox sec-lab github
@@ -749,35 +856,35 @@ sbx secret rm --sandbox sec-lab github   # when you are done</code></pre></div>
         <h4>Clean up</h4>
         <div class="cmd"><button type="button">Copy</button><pre><code>sbx rm -f sec-lab
 rm -f ~/sbx-lab/secret.env</code></pre></div>
-      </div>
+      </div></div></div>
     </article>
 
-    <article class="prob" id="p4">
+    <article class="prob" id="p4" data-open="false">
       <header>
         <span class="pn">4</span>
-        <h3>One door, one shelf</h3>
+        <h3 id="p4-t">One door, one shelf</h3>
         <div>
           <p>Attach an MCP server through the gateway and control which sandboxes get it. Then share skills across sandboxes and see what “read-write” lets one sandbox do to the others.</p>
           <div class="chips"><span>MCP gateway</span><span>Static vs dynamic</span><span>Shared skills</span></div>
         </div>
-      </header>
-      <div class="pbody">
+      <button type="button" class="ptoggle" id="p4-b" aria-expanded="false" aria-controls="p4-body"><span class="ptxt"><span class="pstat" data-total="6">0 of 6 steps</span><span class="qlabel">Open guide</span></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg></span></button><span class="pbar"><i></i></span></header>
+      <div class="qpanel" id="p4-body" role="region" aria-labelledby="p4-t"><div class="qinner"><div class="pbody">
         <h4>Part A: the MCP door</h4>
         <ol class="steps">
-          <li><div>
+          <li><label class="stepcheck"><input type="checkbox" data-step="p4-1" aria-label="Mark step 1 done"><span></span></label><div>
             <p class="what">Register a server on your Mac. Use one you already have, with a read-only account if it offers one.</p>
             <div class="cmd"><button type="button">Copy</button><pre><code>sbx mcp add notion --url https://mcp.notion.com/mcp
 sbx mcp auth notion
 sbx mcp ls</code></pre></div>
             <p>Swap in your own server name and URL. Docker’s help also shows a local example with <code class="i">--command</code>. A local server runs on your Mac with your permissions, so only use one you trust.</p>
           </div></li>
-          <li><div>
+          <li><label class="stepcheck"><input type="checkbox" data-step="p4-2" aria-label="Mark step 2 done"><span></span></label><div>
             <p class="what">Create two sandboxes: one with a fixed empty tool set, one with the server.</p>
             <div class="cmd"><button type="button">Copy</button><pre><code>sbx create --name mcp-none --static-mcp none shell ~/sbx-lab/ws
 sbx create --name mcp-one --static-mcp notion shell ~/sbx-lab/ws</code></pre></div>
             <div class="predict"><b>Predict</b>Which sandbox can reach the server? Can the empty one gain it later without being recreated?</div>
           </div></li>
-          <li><div>
+          <li><label class="stepcheck"><input type="checkbox" data-step="p4-3" aria-label="Mark step 3 done"><span></span></label><div>
             <p class="what">Attach the server to a running sandbox.</p>
             <div class="cmd"><button type="button">Copy</button><pre><code>sbx mcp load notion --sandbox mcp-none
 sbx policy log mcp-none</code></pre></div>
@@ -786,7 +893,7 @@ sbx policy log mcp-none</code></pre></div>
         </ol>
         <h4>Part B: the shared shelf</h4>
         <ol class="steps">
-          <li><div>
+          <li><label class="stepcheck"><input type="checkbox" data-step="p4-4" aria-label="Mark step 4 done"><span></span></label><div>
             <p class="what">Put a skill into the shared store.</p>
             <div class="cmd"><button type="button">Copy</button><pre><code>sbx skills import --dry-run
 sbx skills import
@@ -795,7 +902,7 @@ sbx skills ls
 sbx skills add anthropics/skills --skill pdf</code></pre></div>
             <p>Import copies skills into the store, so what follows edits the store’s copy and not your originals.</p>
           </div></li>
-          <li><div>
+          <li><label class="stepcheck"><input type="checkbox" data-step="p4-5" aria-label="Mark step 5 done"><span></span></label><div>
             <p class="what">Create three sandboxes with the three modes.</p>
             <div class="cmd"><button type="button">Copy</button><pre><code>sbx create --name sk-off --skills=off claude ~/sbx-lab/ws
 sbx create --name sk-ro --skills=readonly claude ~/sbx-lab/ws
@@ -803,7 +910,7 @@ sbx create --name sk-rw --skills=readwrite claude ~/sbx-lab/ws
 for n in sk-off sk-ro sk-rw; do echo "== $n"; sbx exec $n sh -c 'ls ~/.claude/skills'; done</code></pre></div>
             <div class="predict"><b>Predict</b>Which sandboxes see the skill? Which can write to it?</div>
           </div></li>
-          <li><div>
+          <li><label class="stepcheck"><input type="checkbox" data-step="p4-6" aria-label="Mark step 6 done"><span></span></label><div>
             <p class="what">Edit a skill from the read-write sandbox. Replace SKILL_NAME with one from <code class="i">sbx skills ls</code>.</p>
             <div class="cmd"><button type="button">Copy</button><pre><code>sbx exec sk-rw sh -c 'echo "# edited from sk-rw" &gt;&gt; ~/.claude/skills/SKILL_NAME/SKILL.md'
 sbx exec sk-ro sh -c 'tail -1 ~/.claude/skills/SKILL_NAME/SKILL.md'
@@ -816,7 +923,7 @@ sbx exec sk-ro sh -c 'echo "# edited from sk-ro" &gt;&gt; ~/.claude/skills/SKILL
         <h4>Clean up</h4>
         <div class="cmd"><button type="button">Copy</button><pre><code>sbx rm -f mcp-none mcp-one sk-off sk-ro sk-rw
 sbx skills import --force   # restores the store’s copy from your originals</code></pre></div>
-      </div>
+      </div></div></div>
     </article>
 
   </div>
@@ -903,13 +1010,115 @@ sbx skills import --force   # restores the store’s copy from your originals</c
   document.querySelectorAll('a[data-scroll]').forEach(function(a){
     a.addEventListener('click',function(e){
       var t=document.getElementById(a.getAttribute('href').slice(1));
-      if(t){e.preventDefault();t.scrollIntoView()}
+      if(t){e.preventDefault();t.scrollIntoView();if(t.hasAttribute('tabindex')){t.focus({preventScroll:true})}}
     });
   });
-  // questions
-  var qs=document.querySelectorAll('details.q');
-  document.getElementById('open-all').addEventListener('click',function(){qs.forEach(function(d){d.open=true})});
-  document.getElementById('close-all').addEventListener('click',function(){qs.forEach(function(d){d.open=false})});
+  // questions: expand and fold
+  var qItems=Array.prototype.slice.call(document.querySelectorAll('.q'));
+  var qCount=document.getElementById('q-count');
+  function updateCount(){
+    var n=qItems.filter(function(q){return q.dataset.open==='true'}).length;
+    if(typeof prog!=='undefined'&&prog&&prog.s){refresh()}else{qCount.textContent=n+' of '+qItems.length+' answers shown'}
+  }
+  function setQ(q,open){
+    q.dataset.open=String(open);
+    var b=q.querySelector('.qbtn');
+    b.setAttribute('aria-expanded',String(open));
+    b.querySelector('.qlabel').textContent=open?'Hide answer':'Show answer';
+  }
+  qItems.forEach(function(q){
+    q.querySelector('.qbtn').addEventListener('click',function(){
+      setQ(q,q.dataset.open!=='true');updateCount();
+    });
+  });
+  document.getElementById('open-all').addEventListener('click',function(){qItems.forEach(function(q){setQ(q,true)});updateCount()});
+  document.getElementById('close-all').addEventListener('click',function(){qItems.forEach(function(q){setQ(q,false)});updateCount()});
+  updateCount();
+  // theme: auto follows the device, light and dark are remembered
+  var KEY='aoa-theme',root=document.documentElement;
+  var tbtns=Array.prototype.slice.call(document.querySelectorAll('.themeseg button'));
+  function applyTheme(m){
+    if(m==='light'||m==='dark'){root.setAttribute('data-theme',m)}else{root.removeAttribute('data-theme');m='auto'}
+    tbtns.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.mode===m))});
+  }
+  function savedTheme(){try{return localStorage.getItem(KEY)||'auto'}catch(e){return 'auto'}}
+  tbtns.forEach(function(b){
+    b.addEventListener('click',function(){
+      applyTheme(b.dataset.mode);
+      try{localStorage.setItem(KEY,b.dataset.mode)}catch(e){}
+    });
+  });
+  applyTheme(savedTheme());
+  // progress, saved in this browser
+  var PKEY='aoa-progress',prog={q:{},s:{}};
+  try{var raw=localStorage.getItem(PKEY);if(raw){var o=JSON.parse(raw);if(o&&o.q&&o.s){prog=o}}}catch(e){}
+  function saveProg(){try{localStorage.setItem(PKEY,JSON.stringify(prog))}catch(e){}}
+  var steps=Array.prototype.slice.call(document.querySelectorAll('.stepcheck input'));
+  var gots=Array.prototype.slice.call(document.querySelectorAll('.got'));
+  var probs=Array.prototype.slice.call(document.querySelectorAll('.prob'));
+  function refresh(){
+    var total=steps.length+gots.length,done=0;
+    steps.forEach(function(i){var on=!!prog.s[i.dataset.step];i.checked=on;i.closest('li').classList.toggle('is-done',on);if(on)done++});
+    var understood=0;
+    gots.forEach(function(g){var on=!!prog.q[g.dataset.q];g.setAttribute('aria-pressed',String(on));g.querySelector('span').textContent=on?'Understood':'Mark as understood';g.closest('.q').dataset.done=String(on);if(on){done++;understood++}});
+    probs.forEach(function(p){
+      var boxes=p.querySelectorAll('.stepcheck input'),d=0;
+      boxes.forEach(function(b){if(b.checked)d++});
+      var st=p.querySelector('.pstat');st.textContent=d+' of '+boxes.length+' steps';
+      p.querySelector('.pbar i').style.width=(boxes.length?Math.round(d/boxes.length*100):0)+'%';
+      p.dataset.done=String(boxes.length>0&&d===boxes.length);
+    });
+    var pct=total?Math.round(done/total*100):0;
+    document.getElementById('prog-n').textContent=pct+'%';
+    document.getElementById('prog-bar').style.width=pct+'%';
+    document.querySelector('.pbar0').setAttribute('aria-valuenow',String(pct));
+    document.getElementById('prog-d').textContent=done+' of '+total+' done';
+    var qc=document.getElementById('q-count');
+    var shown=qItems.filter(function(q){return q.dataset.open==='true'}).length;
+    qc.textContent=shown+' of '+qItems.length+' answers shown · '+understood+' understood';
+  }
+  steps.forEach(function(i){i.addEventListener('change',function(){if(i.checked){prog.s[i.dataset.step]=1}else{delete prog.s[i.dataset.step]}saveProg();refresh()})});
+  gots.forEach(function(g){g.addEventListener('click',function(){var k=g.dataset.q;if(prog.q[k]){delete prog.q[k]}else{prog.q[k]=1}saveProg();refresh()})});
+  var resetBtn=document.getElementById('prog-reset'),resetT=null;
+  resetBtn.addEventListener('click',function(){
+    if(resetBtn.dataset.sure==='1'){prog={q:{},s:{}};saveProg();refresh();resetBtn.dataset.sure='';resetBtn.textContent='Reset progress';clearTimeout(resetT);return}
+    resetBtn.dataset.sure='1';resetBtn.textContent='Click again to reset';
+    resetT=setTimeout(function(){resetBtn.dataset.sure='';resetBtn.textContent='Reset progress'},3000);
+  });
+  // foldable problems
+  function setP(p,open){
+    p.dataset.open=String(open);
+    var b=p.querySelector('.ptoggle');b.setAttribute('aria-expanded',String(open));
+    b.querySelector('.qlabel').textContent=open?'Hide guide':'Open guide';
+  }
+  probs.forEach(function(p){p.querySelector('.ptoggle').addEventListener('click',function(){setP(p,p.dataset.open!=='true')})});
+  document.getElementById('p-open').addEventListener('click',function(){probs.forEach(function(p){setP(p,true)})});
+  document.getElementById('p-close').addEventListener('click',function(){probs.forEach(function(p){setP(p,false)})});
+  refresh();
+  // reading bar, back to top
+  var bar=document.getElementById('reading-bar'),topBtn=document.getElementById('totop'),tick=false;
+  function onScroll(){
+    var h=document.documentElement.scrollHeight-window.innerHeight,y=window.scrollY;
+    bar.style.transform='scaleX('+(h>0?Math.min(1,y/h):0)+')';
+    topBtn.hidden=y<900;
+    tick=false;
+  }
+  window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(onScroll)}},{passive:true});
+  topBtn.addEventListener('click',function(){window.scrollTo(0,0)});
+  onScroll();
+  // section highlight in the sticky nav
+  if('IntersectionObserver' in window){
+    var navLinks=Array.prototype.slice.call(document.querySelectorAll('.nav a[data-scroll]'));
+    var spy=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){navLinks.forEach(function(a){if(a.getAttribute('href')==='#'+e.target.id){a.setAttribute('aria-current','true')}else{a.removeAttribute('aria-current')}})}
+      });
+    },{rootMargin:'-25% 0px -65% 0px'});
+    ['docs','ideas','questions','problems'].forEach(function(id){var el=document.getElementById(id);if(el)spy.observe(el)});
+    // pause animations that are off screen
+    var vis=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('off',!e.isIntersecting)})},{rootMargin:'80px'});
+    document.querySelectorAll('.card').forEach(function(c){vis.observe(c)});
+  }
   // copy buttons
   document.querySelectorAll('.cmd button').forEach(function(b){
     b.addEventListener('click',function(){
