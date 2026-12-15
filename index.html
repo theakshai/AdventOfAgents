@@ -139,15 +139,16 @@ section{padding:64px 0 8px;scroll-margin-top:56px}
 .docs a:hover b{color:var(--wall)}
 .docs a:hover::after{color:var(--wall)}
 
-/* ideas */
-.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center;min-width:0}
+/* concepts */
+.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.card{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:center;padding:44px 0;border-top:1px solid var(--line);min-width:0}
+.card:first-child{border-top:0;padding-top:8px}
 .card:nth-child(even) .art{order:-1}
 .card .txt{display:grid;gap:14px;align-content:center}
-.card h3{font-size:22px;font-weight:650}
+.card h3{font-size:30px;font-weight:700;line-height:1.1}
 .card .k{font:500 11px/1 var(--mono);letter-spacing:.14em;color:var(--wall);text-transform:uppercase}
 .card p{margin:0;color:var(--muted);font-size:15.5px}
-.card svg{width:100%;height:auto;display:block;background:var(--soft);border-radius:4px}
+.card svg{width:100%;height:auto;display:block;background:var(--soft);border:1px solid var(--line);border-radius:10px}
 .cap{min-height:3.3em;color:var(--ink)!important;font-size:15px!important}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;align-self:flex-start}
 .seg button{font:500 13px/1 var(--mono);padding:10px 14px;background:transparent;color:var(--muted);border:0;cursor:pointer}
@@ -317,6 +318,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .hero svg{max-width:420px;margin:0 auto}
   .start,.docs,.card{grid-template-columns:minmax(0,1fr)}
   .card:nth-child(even) .art{order:0}
+  .card{gap:22px;padding:32px 0}
   .day .n{font-size:68px}
   .ans{padding:2px 18px 22px 18px}
   .prob>header{grid-template-columns:minmax(0,1fr)}
@@ -411,7 +413,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <nav class="nav" aria-label="Sections">
   <div class="wrap">
     <a href="#docs" data-scroll>Documentation</a>
-    <a href="#ideas" data-scroll>Five ideas</a>
+    <a href="#concepts" data-scroll>Five concepts</a>
     <a href="#questions" data-scroll>Questions to think</a>
     <a href="#problems" data-scroll>Hands on</a>
   </div>
@@ -446,8 +448,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </ul>
 </section>
 
-<section id="ideas">
-  <div class="sec-head"><div class="sh-l"><span class="sec-no">01</span><h2>Five ideas, in motion</h2></div><p>Each loop shows one mechanism. Two of them have a switch, so try both.</p></div>
+<section id="concepts">
+  <div class="sec-head"><div class="sh-l"><span class="sec-no">01</span><h2>Five concepts, in motion</h2></div><p>Each loop shows one mechanism. Two of them have a switch, so try both.</p></div>
   <div class="cards">
 
     <article class="card">
@@ -1063,7 +1065,7 @@ sbx skills import --force   # restores the store’s copy from your originals</c
         if(e.isIntersecting){navLinks.forEach(function(a){if(a.getAttribute('href')==='#'+e.target.id){a.setAttribute('aria-current','true')}else{a.removeAttribute('aria-current')}})}
       });
     },{rootMargin:'-25% 0px -65% 0px'});
-    ['docs','ideas','questions','problems'].forEach(function(id){var el=document.getElementById(id);if(el)spy.observe(el)});
+    ['docs','concepts','questions','problems'].forEach(function(id){var el=document.getElementById(id);if(el)spy.observe(el)});
     // pause animations that are off screen
     var vis=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('off',!e.isIntersecting)})},{rootMargin:'80px'});
     document.querySelectorAll('.card').forEach(function(c){vis.observe(c)});

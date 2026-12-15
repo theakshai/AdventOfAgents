@@ -22,7 +22,7 @@ The sidebar switches between days. The address bar follows (`#day-01` to `#day-0
 - Questions to think, with answers.
 - Hands-on problems with step-by-step commands: workspace, network, secrets, MCP and shared skills.
 
-Reading aids: light, dark or automatic theme, foldable questions and problems, a section highlight in the sticky nav, and a back-to-top button. The layout follows a Z-shaped reading path: label and documentation link along the top, headline and illustration on the diagonal, call to action at the bottom right, and ideas that alternate left and right.
+Reading aids: light, dark or automatic theme, foldable questions and problems, a section highlight in the sticky nav, and a back-to-top button. The layout follows a Z-shaped reading path: label and documentation link along the top, headline and illustration on the diagonal, call to action at the bottom right, and concepts that alternate left and right.
 
 Commands were written against `sbx` v0.54.0. Kits, environment files and skills are marked experimental by Docker, so they may change.
 
