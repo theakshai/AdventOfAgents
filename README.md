@@ -22,6 +22,8 @@ The sidebar switches between days. The address bar follows (`#day-01` to `#day-0
 - Eight questions with answers.
 - Four problems with step-by-step commands: workspace, network, secrets, MCP and shared skills.
 
+Reading aids: light, dark or automatic theme; foldable questions and problems; a checkbox on every step and an "understood" mark on every question, with progress saved in your browser (nothing is sent anywhere); a reading bar, section highlight and back-to-top button.
+
 Commands were written against `sbx` v0.54.0. Kits, environment files and skills are marked experimental by Docker, so they may change.
 
 ## Add a day
